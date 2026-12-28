@@ -32,7 +32,7 @@ class DictionaryScreensTest {
         rule.setContent { DewtypeTheme(true) { DictionaryScreen(emptyList(), {}, {}) } }
         rule.onNodeWithText("暂无词汇").assertIsDisplayed()
         rule.onNodeWithText("搜索词汇").assertDoesNotExistCompat()
-        rule.onNodeWithContentDescription("Add word").assertIsDisplayed()
+        rule.onNodeWithContentDescription("添加词汇").assertIsDisplayed()
     }
 
     @Test fun searchFiltersTheList() {
@@ -48,7 +48,7 @@ class DictionaryScreensTest {
     @Test fun fabOpensCompactDialogAndAddAppendsWord() {
         var result: List<String>? = null
         rule.setContent { DewtypeTheme(true) { DictionaryScreen(listOf("Alpha"), { result = it }, {}) } }
-        rule.onNodeWithContentDescription("Add word").performClick()
+        rule.onNodeWithContentDescription("添加词汇").performClick()
         rule.onNodeWithText("添加词汇").assertIsDisplayed()
         rule.onNodeWithText("添加").assertIsNotEnabled()
         rule.onNodeWithText("词汇或名称").performTextInput("Gamma")
@@ -75,7 +75,7 @@ class DictionaryScreensTest {
         var result: List<Snippet>? = null
         rule.setContent { DewtypeTheme(false) { SnippetsScreen(emptyList(), { result = it }, {}) } }
         rule.onNodeWithText("暂无短语").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Add snippet").performClick()
+        rule.onNodeWithContentDescription("添加短语").performClick()
         rule.onNodeWithText("触发短语").performTextInput("sig")
         rule.onNodeWithText("展开内容").performTextInput("Thanks")
         rule.onNodeWithText("添加").performClick()

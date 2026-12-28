@@ -33,15 +33,15 @@ class CompactDialogImeTest {
         rule.setContent {
             DewtypeTheme(darkTheme = true) {
                 CompactDialog(
-                    title = "Add snippet",
-                    confirmLabel = "Add",
+                    title = "添加短语",
+                    confirmLabel = "添加",
                     confirmEnabled = true,
                     onConfirm = {},
                     onDismiss = {},
                     imeInsets = WindowInsets(0, 0, 0, imeBottomPx),
                 ) {
-                    OutlinedTextField("sig", {}, label = { Text("Trigger phrase") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField("Thanks", {}, label = { Text("Text to insert") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField("sig", {}, label = { Text("触发短语") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField("Thanks", {}, label = { Text("展开内容") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
