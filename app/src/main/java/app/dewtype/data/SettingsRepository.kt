@@ -84,6 +84,8 @@ class SettingsRepository(
             },
             languages = selectedLanguages(prefs),
             bubbleControls = prefs[KEY_BUBBLE_CONTROLS] ?: false,
+            floatingSubtitle = prefs[KEY_FLOATING_SUBTITLE] ?: true,
+            internalAudioCapture = prefs[KEY_INTERNAL_AUDIO_CAPTURE] ?: false,
             dictionaryTerms = decodeDictionary(prefs[KEY_DICTIONARY]),
             snippets = decodeSnippets(prefs[KEY_SNIPPETS]),
             autoHideBubble = AutoHideBubblePreference.resolve(
@@ -479,6 +481,14 @@ class SettingsRepository(
         appContext.dataStore.edit { it[KEY_BUBBLE_CONTROLS] = enabled }
     }
 
+    suspend fun setFloatingSubtitle(enabled: Boolean) {
+        appContext.dataStore.edit { it[KEY_FLOATING_SUBTITLE] = enabled }
+    }
+
+    suspend fun setInternalAudioCapture(enabled: Boolean) {
+        appContext.dataStore.edit { it[KEY_INTERNAL_AUDIO_CAPTURE] = enabled }
+    }
+
     suspend fun setTipShown(shown: Boolean) {
         appContext.dataStore.edit { it[KEY_TIP_SHOWN] = shown }
     }
@@ -569,6 +579,8 @@ class SettingsRepository(
         private val KEY_GAIN = intPreferencesKey("input_gain_percent")
         private val KEY_SENSITIVITY = intPreferencesKey("vad_sensitivity_percent")
         private val KEY_BUBBLE_CONTROLS = booleanPreferencesKey("bubble_controls")
+        private val KEY_FLOATING_SUBTITLE = booleanPreferencesKey("floating_subtitle")
+        private val KEY_INTERNAL_AUDIO_CAPTURE = booleanPreferencesKey("internal_audio_capture")
         private val KEY_TIP_SHOWN = booleanPreferencesKey("tip_shown")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
 

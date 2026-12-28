@@ -60,6 +60,48 @@ class DictationPipeline(
         )
     }
 
+
+    /** Lightweight STT-only pass for live floating subtitles (skips LLM cleanup and snippets). */
+    suspend fun transcribePartialPcm(
+        pcmSamples: ShortArray,
+        settings: AppSettings,
+        secretsFor: (String) -> ProfileSecrets = { settings.activeSecrets }
+    ): String? {
+        val vad = SilenceGuard.evaluate(pcmSamples, energyThreshold = settings.audio.energyThreshold)
+        if (!vad.hasSpeech || SilenceGuard.shouldDropResult(vad.speechDurationMs)) {
+            return null
+        }
+        val wavBytes = WavEncoder.encodePcm16ToWav(vad.trimmedSamples)
+        val prompt = DictionarySnippetProcessor.buildSttPrompt(settings.dictionaryTerms)
+        val result = when (val plan = ProfileRouting.plan(settings)) {
+            RoutingPlan.None -> return null
+            is RoutingPlan.Locked -> transcribe(
+                profile = plan.profile,
+                secretsFor = secretsFor,
+                wavBytes = wavBytes,
+                prompt = prompt,
+                language = plan.profile.languageHint,
+                verbose = false
+            )
+            is RoutingPlan.Auto -> {
+                val target = plan.preferred
+                val deviceLangs = target.languageCodes.ifEmpty { settings.effectiveLanguages }
+                transcribe(
+                    profile = target,
+                    secretsFor = secretsFor,
+                    wavBytes = wavBytes,
+                    prompt = prompt,
+                    language = target.languageHint,
+                    verbose = false,
+                    deviceLangs = deviceLangs
+                )
+            }
+        }
+        if (result !is SttResult.Success) return null
+        val guard = TranscriptGuard.inspect(result.text, settings.effectiveLanguages, settings.transcriptGuard)
+        return guard.text.trim().ifEmpty { null }
+    }
+
     suspend fun processTrimmedWav(
         wavBytes: ByteArray,
         speechDurationMs: Int,

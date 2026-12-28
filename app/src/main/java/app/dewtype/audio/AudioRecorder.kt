@@ -1,9 +1,13 @@
 package app.dewtype.audio
 
 import android.annotation.SuppressLint
+import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.projection.MediaProjection
+import android.os.Build
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,6 +36,7 @@ class AudioRecorder {
         scope: CoroutineScope,
         vadAutoStop: Boolean,
         tuning: AudioTuning = AudioTuning(),
+        mediaProjection: MediaProjection? = null,
         onAutoStop: () -> Unit,
         onError: (String) -> Unit
     ): Boolean {
@@ -44,16 +49,26 @@ class AudioRecorder {
         )
         if (minBufBytes == AudioRecord.ERROR || minBufBytes == AudioRecord.ERROR_BAD_VALUE) {
             isRecordingFlag.set(false)
-            onError("Microphone initialization failed (unsupported audio configuration).")
+            onError("Audio initialization failed (unsupported audio configuration).")
             return false
         }
 
         val bufferSizeBytes = (minBufBytes * 2).coerceAtLeast(4096)
-        val recorder = createRecorder(bufferSizeBytes)
+        val recorder = if (mediaProjection != null) {
+            createPlaybackCaptureRecorder(mediaProjection, bufferSizeBytes)
+        } else {
+            createRecorder(bufferSizeBytes)
+        }
         if (recorder == null || recorder.state != AudioRecord.STATE_INITIALIZED) {
             recorder?.release()
             isRecordingFlag.set(false)
-            onError("Could not open microphone. Check microphone permission.")
+            onError(
+                if (mediaProjection != null) {
+                    "Could not start internal audio capture. Ensure Android 10+ and MediaProjection consent."
+                } else {
+                    "Could not open microphone. Check microphone permission."
+                }
+            )
             return false
         }
 
@@ -102,6 +117,18 @@ class AudioRecorder {
         return true
     }
 
+    /** Current buffered PCM sample count, used by live floating subtitle polling. */
+    fun bufferedSampleCount(): Int = synchronized(bufferLock) { pcmBuffer.size }
+
+    /** Thread-safe snapshot of the most recent [maxSamples] PCM samples without interrupting recording. */
+    fun snapshotRecentPcm(maxSamples: Int): ShortArray = synchronized(bufferLock) {
+        val total = pcmBuffer.size
+        if (total == 0) return@synchronized ShortArray(0)
+        val count = minOf(total, maxSamples.coerceAtLeast(1))
+        val start = total - count
+        ShortArray(count) { idx -> pcmBuffer[start + idx] }
+    }
+
     fun stopAndGetPcm(): ShortArray {
         if (!isRecordingFlag.compareAndSet(true, false)) return ShortArray(0)
 
@@ -133,6 +160,31 @@ class AudioRecorder {
         }
         val rms = Math.sqrt(sum / count)
         return (rms * 7.0).toFloat().coerceIn(0f, 1f)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun createPlaybackCaptureRecorder(
+        mediaProjection: MediaProjection,
+        bufferSizeBytes: Int
+    ): AudioRecord? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        return runCatching {
+            val config = AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
+                .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                .build()
+            val format = AudioFormat.Builder()
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(WavEncoder.DEFAULT_SAMPLE_RATE)
+                .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                .build()
+            AudioRecord.Builder()
+                .setAudioFormat(format)
+                .setBufferSizeInBytes(bufferSizeBytes)
+                .setAudioPlaybackCaptureConfig(config)
+                .build()
+        }.getOrNull()
     }
 
     @SuppressLint("MissingPermission")

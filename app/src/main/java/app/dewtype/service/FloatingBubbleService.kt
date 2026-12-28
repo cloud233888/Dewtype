@@ -1,6 +1,7 @@
 package app.dewtype.service
 
 import android.Manifest
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,6 +16,8 @@ import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -52,6 +55,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,6 +86,13 @@ class FloatingBubbleService : Service() {
     @Volatile private var holdToTalk = false
     @Volatile private var bubbleControls = false
     private var controlsView: View? = null
+    private var subtitleOverlay: SubtitleOverlay? = null
+    private var liveSubtitleJob: Job? = null
+    private var mediaProjection: MediaProjection? = null
+    private var mediaProjectionCallback: MediaProjection.Callback? = null
+    private var pendingInternalAudioStart: Boolean = false
+    @Volatile private var floatingSubtitleEnabled = true
+    @Volatile private var internalAudioEnabled = false
     private var enabledProfileCount = 0
 
     private var currentState: BubbleState = BubbleState.IDLE
@@ -108,6 +121,22 @@ class FloatingBubbleService : Service() {
                     showToast("Profile: ${repo.cycleActiveProfile()?.name.orEmpty()}")
                 }
             }
+            return START_STICKY
+        }
+        if (intent?.action == ACTION_TOGGLE_AUDIO_SOURCE) {
+            serviceScope.launch {
+                val repo = (application as DewtypeApp).settingsRepository
+                val next = !repo.getSettings().internalAudioCapture
+                repo.setInternalAudioCapture(next)
+                if (!next) {
+                    releaseMediaProjection()
+                }
+                showToast(if (next) "音源已切换：应用内录" else "音源已切换：麦克风")
+            }
+            return START_STICKY
+        }
+        if (intent?.action == ACTION_MEDIA_PROJECTION_RESULT) {
+            handleMediaProjectionResult(intent)
             return START_STICKY
         }
 
@@ -139,25 +168,88 @@ class FloatingBubbleService : Service() {
     override fun onDestroy() {
         _isRunning.value = false
         visibilityJob?.cancel()
+        stopLiveSubtitleLoop()
         stopSessionTimer()
         if (audioRecorder.isRecording) {
             audioRecorder.stopAndGetPcm()
         }
+        subtitleOverlay?.hide()
+        releaseMediaProjection()
         dismissProfilePicker()
         removeBubbleOverlay()
         serviceScope.cancel()
         super.onDestroy()
     }
 
-    private fun startForegroundCompat(notification: Notification) {
+    private fun startForegroundCompat(notification: Notification, withMediaProjection: Boolean = false) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
+            val type = if (withMediaProjection) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            } else {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-            )
+            }
+            startForeground(NOTIFICATION_ID, notification, type)
         } else {
             startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    private fun handleMediaProjectionResult(intent: Intent) {
+        val resultCode = intent.getIntExtra(EXTRA_MP_RESULT_CODE, Activity.RESULT_CANCELED)
+        val resultData: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(EXTRA_MP_RESULT_DATA, Intent::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra(EXTRA_MP_RESULT_DATA)
+        }
+        if (resultCode != Activity.RESULT_OK || resultData == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            pendingInternalAudioStart = false
+            startForegroundCompat(buildNotification(getString(R.string.notification_text)), withMediaProjection = false)
+            showToast("已取消应用内录授权")
+            return
+        }
+
+        // Android 14+ requires foreground service type mediaProjection BEFORE getMediaProjection().
+        startForegroundCompat(buildNotification(getString(R.string.notification_recording)), withMediaProjection = true)
+
+        val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
+        val projection = runCatching { manager?.getMediaProjection(resultCode, resultData) }.getOrNull()
+        if (projection == null) {
+            pendingInternalAudioStart = false
+            showToast("无法启动应用内录，请重试")
+            return
+        }
+
+        releaseMediaProjection()
+        val cb = object : MediaProjection.Callback() {
+            override fun onStop() {
+                mainHandler.post {
+                    mediaProjection = null
+                    mediaProjectionCallback = null
+                    if (currentState == BubbleState.RECORDING) {
+                        stopRecordingAndTranscribe()
+                    }
+                }
+            }
+        }
+        projection.registerCallback(cb, mainHandler)
+        mediaProjection = projection
+        mediaProjectionCallback = cb
+
+        if (pendingInternalAudioStart) {
+            pendingInternalAudioStart = false
+            startRecording()
+        }
+    }
+
+    private fun releaseMediaProjection() {
+        val proj = mediaProjection ?: return
+        mediaProjection = null
+        mediaProjectionCallback?.let { cb -> runCatching { proj.unregisterCallback(cb) } }
+        mediaProjectionCallback = null
+        runCatching { proj.stop() }
+        if (_isRunning.value) {
+            runCatching { startForegroundCompat(buildNotification(getString(R.string.notification_text)), withMediaProjection = false) }
         }
     }
 
@@ -210,6 +302,15 @@ class FloatingBubbleService : Service() {
                     )
                     addAction(0, "Switch profile", nextIntent)
                 }
+            }
+            .apply {
+                val toggleAudioIntent = PendingIntent.getService(
+                    this@FloatingBubbleService,
+                    3,
+                    Intent(this@FloatingBubbleService, FloatingBubbleService::class.java).apply { action = ACTION_TOGGLE_AUDIO_SOURCE },
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+                addAction(0, if (internalAudioEnabled) "音源:内录" else "音源:麦", toggleAudioIntent)
             }
             .addAction(0, "Stop", stopIntent)
             .build()
@@ -474,6 +575,12 @@ class FloatingBubbleService : Service() {
                 applyAppearance(settings.bubble)
                 holdToTalk = settings.holdToTalk
                 bubbleControls = settings.bubbleControls
+                floatingSubtitleEnabled = settings.floatingSubtitle
+                if (internalAudioEnabled != settings.internalAudioCapture) {
+                    internalAudioEnabled = settings.internalAudioCapture
+                    if (!internalAudioEnabled) releaseMediaProjection()
+                    updateNotification(getString(R.string.notification_text))
+                }
                 if (settings.enabledProfiles.size != enabledProfileCount) {
                     enabledProfileCount = settings.enabledProfiles.size
                     updateNotification(getString(R.string.notification_text))
@@ -532,10 +639,25 @@ class FloatingBubbleService : Service() {
             }
             capturedSelectionForCommand = DewtypeAccessibilityService.getSelectedText()
 
+            var activeProjection: MediaProjection? = null
+            if (settings.internalAudioCapture) {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    showToast("应用内录需要 Android 10 及以上系统")
+                    return@launch
+                }
+                if (mediaProjection == null) {
+                    pendingInternalAudioStart = true
+                    MediaProjectionPermissionActivity.launch(this@FloatingBubbleService)
+                    return@launch
+                }
+                activeProjection = mediaProjection
+            }
+
             val started = audioRecorder.start(
                 scope = serviceScope,
                 vadAutoStop = settings.vadAutoStopEnabled,
                 tuning = settings.audio,
+                mediaProjection = activeProjection,
                 onAutoStop = {
                     mainHandler.post {
                         if (currentState == BubbleState.RECORDING) {
@@ -545,6 +667,8 @@ class FloatingBubbleService : Service() {
                 },
                 onError = { message ->
                     mainHandler.post {
+                        stopLiveSubtitleLoop()
+                        subtitleOverlay?.hide()
                         setBubbleState(BubbleState.IDLE)
                         showToast(message)
                     }
@@ -553,6 +677,12 @@ class FloatingBubbleService : Service() {
             if (started) {
                 setBubbleState(BubbleState.RECORDING)
                 startSessionTimer(settings.sessionLimitSeconds)
+                if (settings.floatingSubtitle) {
+                    ensureSubtitleOverlay()?.show(
+                        if (settings.internalAudioCapture) "● 实时字幕 · 应用内录" else "● 实时字幕 · 麦克风"
+                    )
+                    startLiveSubtitleLoop(settings)
+                }
             }
         }
     }
@@ -593,10 +723,56 @@ class FloatingBubbleService : Service() {
         sessionTicker = null
     }
 
+    private fun ensureSubtitleOverlay(): SubtitleOverlay? {
+        val wm = windowManager ?: return null
+        if (subtitleOverlay == null) {
+            subtitleOverlay = SubtitleOverlay(this, wm)
+        }
+        return subtitleOverlay
+    }
+
+    private fun startLiveSubtitleLoop(settings: app.dewtype.data.AppSettings) {
+        stopLiveSubtitleLoop()
+        val modeLabel = if (settings.internalAudioCapture) "● 实时字幕 · 应用内录" else "● 实时字幕 · 麦克风"
+        liveSubtitleJob = serviceScope.launch {
+            var lastSampleCount = 0
+            while (isActive && currentState == BubbleState.RECORDING) {
+                delay(1400L)
+                if (currentState != BubbleState.RECORDING) break
+                val currentCount = audioRecorder.bufferedSampleCount()
+                if (currentCount - lastSampleCount < 9600) continue
+                lastSampleCount = currentCount
+                val snapshot = audioRecorder.snapshotRecentPcm(16000 * 8)
+                val repo = (application as DewtypeApp).settingsRepository
+                val partial = withContext(Dispatchers.Default) {
+                    runCatching {
+                        pipeline.transcribePartialPcm(
+                            pcmSamples = snapshot,
+                            settings = settings,
+                            secretsFor = { repo.loadSecrets(it) }
+                        )
+                    }.getOrNull()
+                }
+                if (!partial.isNullOrBlank() && currentState == BubbleState.RECORDING) {
+                    subtitleOverlay?.update(modeLabel, partial)
+                }
+            }
+        }
+    }
+
+    private fun stopLiveSubtitleLoop() {
+        liveSubtitleJob?.cancel()
+        liveSubtitleJob = null
+    }
+
     private fun stopRecordingAndTranscribe() {
         if (currentState != BubbleState.RECORDING) return
+        stopLiveSubtitleLoop()
         stopSessionTimer()
         setBubbleState(BubbleState.PROCESSING)
+        if (floatingSubtitleEnabled) {
+            subtitleOverlay?.update("⟳ 正在整理识别结果…", "")
+        }
 
         val packageSnapshot = DewtypeAccessibilityService.getFocusedPackage()
         val selectionSnapshot = capturedSelectionForCommand
@@ -605,6 +781,7 @@ class FloatingBubbleService : Service() {
         serviceScope.launch {
             val pcmSamples = audioRecorder.stopAndGetPcm()
             if (pcmSamples.isEmpty()) {
+                subtitleOverlay?.hide()
                 setBubbleState(BubbleState.IDLE)
                 showToast("No speech detected")
                 return@launch
@@ -624,15 +801,20 @@ class FloatingBubbleService : Service() {
 
             when (result) {
                 is PipelineResult.NoSpeech -> {
+                    subtitleOverlay?.hide()
                     showToast("No speech detected")
                 }
 
                 is PipelineResult.Error -> {
+                    subtitleOverlay?.hide()
                     bubbleView?.flash(BubbleView.Visual.ERROR)
                     showToast(result.message)
                 }
 
                 is PipelineResult.Success -> {
+                    if (floatingSubtitleEnabled) {
+                        subtitleOverlay?.showFinalAndAutoHide("✓ 识别完成", result.finalText)
+                    }
                     val outcome = DewtypeAccessibilityService.insertText(result.finalText)
                     LastDictationDebugStore.update(
                         LastDictationDebug(
@@ -692,6 +874,8 @@ class FloatingBubbleService : Service() {
     /** Stops recording and throws the audio away. Nothing is sent to the server. */
     private fun cancelRecording() {
         if (currentState != BubbleState.RECORDING) return
+        stopLiveSubtitleLoop()
+        subtitleOverlay?.hide()
         stopSessionTimer()
         audioRecorder.stopAndGetPcm()
         capturedSelectionForCommand = null
@@ -775,6 +959,10 @@ class FloatingBubbleService : Service() {
         private const val LONG_PRESS_MS = 500L
         const val ACTION_STOP = "app.dewtype.action.STOP_BUBBLE"
         const val ACTION_NEXT_PROFILE = "app.dewtype.action.NEXT_PROFILE"
+        const val ACTION_TOGGLE_AUDIO_SOURCE = "app.dewtype.action.TOGGLE_AUDIO_SOURCE"
+        const val ACTION_MEDIA_PROJECTION_RESULT = "app.dewtype.action.MEDIA_PROJECTION_RESULT"
+        const val EXTRA_MP_RESULT_CODE = "mp_result_code"
+        const val EXTRA_MP_RESULT_DATA = "mp_result_data"
 
 
         private val _isRunning = MutableStateFlow(false)

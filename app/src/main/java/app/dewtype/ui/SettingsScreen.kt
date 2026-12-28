@@ -787,6 +787,24 @@ fun SettingsScreen(
             }
 
             Card(modifier = Modifier.fillMaxWidth()) {
+                SwitchRow(
+                    title = "悬浮字幕 / Floating subtitles",
+                    subtitle = "录音或内录时在屏幕下方显示可拖动实时字幕条，识别完成后自动淡出。",
+                    checked = settings.floatingSubtitle,
+                    onCheckedChange = { scope.launch { repository.setFloatingSubtitle(it) } }
+                )
+            }
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                SwitchRow(
+                    title = "应用内录 / Internal audio capture (Android 10+)",
+                    subtitle = "捕获其他应用播放的声音进行语音转文字（需授予系统内录权限；部分禁止内录的应用会静音）。关闭则使用麦克风。",
+                    checked = settings.internalAudioCapture,
+                    onCheckedChange = { scope.launch { repository.setInternalAudioCapture(it) } }
+                )
+            }
+
+            Card(modifier = Modifier.fillMaxWidth()) {
                 QuietSpeechRows(settings.audio) { scope.launch { repository.setAudioTuning(it) } }
             }
 

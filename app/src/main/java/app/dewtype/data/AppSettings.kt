@@ -44,7 +44,11 @@ data class AppSettings(
     val languages: Set<String> = emptySet(),
     val bubbleControls: Boolean = false,
     /** Collapse runaway repeats and drop words in scripts outside the selected languages. */
-    val transcriptGuard: Boolean = true
+    val transcriptGuard: Boolean = true,
+    /** Show a draggable live floating subtitle overlay while recording. */
+    val floatingSubtitle: Boolean = true,
+    /** Capture internal app playback audio (Android 10+ MediaProjection) instead of microphone. */
+    val internalAudioCapture: Boolean = false
 ) {
     val enabledProfiles: List<ServerProfile> get() = profiles.filter { it.enabled }
 
