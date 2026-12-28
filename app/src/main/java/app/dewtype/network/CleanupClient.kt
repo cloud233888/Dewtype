@@ -46,10 +46,10 @@ class CleanupClient(
 
     fun buildEndpointUrl(rawBaseUrl: String): String {
         val validated = UrlPolicy.validateUrl(rawBaseUrl)
-        return if (validated.endsWith(CHAT_COMPLETIONS_PATH)) {
-            validated
-        } else {
-            "$validated$CHAT_COMPLETIONS_PATH"
+        return when {
+            validated.endsWith("/chat/completions") -> validated
+            validated.endsWith("/v1") -> "$validated/chat/completions"
+            else -> "$validated$CHAT_COMPLETIONS_PATH"
         }
     }
 
@@ -151,7 +151,7 @@ class CleanupClient(
     }
 
     companion object {
-        const val DEFAULT_TIMEOUT_MS = 3_000L
+        const val DEFAULT_TIMEOUT_MS = 12_000L
         private const val CHAT_COMPLETIONS_PATH = "/v1/chat/completions"
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
     }

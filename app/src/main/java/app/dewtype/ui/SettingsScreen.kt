@@ -64,6 +64,7 @@ import app.dewtype.audio.AudioTuning
 import app.dewtype.audio.SessionLimit
 import app.dewtype.data.SettingsRepository
 import app.dewtype.network.ConnectionTestResult
+import app.dewtype.network.CleanupClient
 import app.dewtype.network.SttClient
 import app.dewtype.network.UrlPolicy
 import app.dewtype.service.FloatingBubbleService
@@ -139,6 +140,8 @@ fun SettingsScreen(
 
     var testingConnection by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<ConnectionTestResult?>(null) }
+    var testingCleanup by remember { mutableStateOf(false) }
+    var cleanupTestResult by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var statusBanner by remember { mutableStateOf<String?>(null) }
 
     // Expand a profile after it is created, or if the one being edited was deleted.
@@ -171,6 +174,7 @@ fun SettingsScreen(
             customHeaderValue = secrets.customHeaderValue
             llmApiKey = secrets.llmApiKey
             testResult = null
+            cleanupTestResult = null
             statusBanner = null
         }
     }
@@ -549,7 +553,7 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("AI 文本润色（可选）", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "调用 /v1/chat/completions 优化标点与口语；出错或超时 3 秒自动回退为原始识别结果。",
+                            "调用 /v1/chat/completions 优化标点与口语；出错或超时 12 秒自动回退为原始识别结果。",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -604,8 +608,61 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    TextButton(onClick = { llmPrompt = AppSettings.DEFAULT_CLEANUP_PROMPT }) {
-                        Text("恢复默认提示词")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            enabled = !testingCleanup && llmUrl.isNotBlank() && llmModel.isNotBlank() && llmUrlValidationError == null,
+                            onClick = {
+                                scope.launch {
+                                    testingCleanup = true
+                                    cleanupTestResult = null
+                                    val started = System.currentTimeMillis()
+                                    val sample = "嗯那个，今天下午三点，不对，四点开会，记得带电脑啊。"
+                                    val res = CleanupClient().cleanup(
+                                        rawText = sample,
+                                        llmBaseUrl = llmUrl.trim(),
+                                        model = llmModel.trim(),
+                                        systemPrompt = llmPrompt.ifBlank { AppSettings.DEFAULT_CLEANUP_PROMPT },
+                                        dictionaryTerms = settings.dictionaryTerms,
+                                        apiKey = llmApiKey.trim(),
+                                        trustUserCa = trustUserCa
+                                    )
+                                    val elapsed = System.currentTimeMillis() - started
+                                    cleanupTestResult = if (!res.usedFallback) {
+                                        true to "✓ 润色成功（${elapsed} ms）：${res.text}"
+                                    } else {
+                                        false to "✕ 润色失败（${elapsed} ms）：${res.errorReason ?: "未知错误"}"
+                                    }
+                                    testingCleanup = false
+                                }
+                            }
+                        ) {
+                            if (testingCleanup) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(Modifier.size(6.dp))
+                                Text("测试中…")
+                            } else {
+                                Text("测试润色")
+                            }
+                        }
+
+                        TextButton(onClick = { llmPrompt = AppSettings.DEFAULT_CLEANUP_PROMPT }) {
+                            Text("恢复默认提示词")
+                        }
+                    }
+
+                    cleanupTestResult?.let { (ok, msg) ->
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (ok) Hd.colors.accent else Hd.colors.danger
+                        )
                     }
                 }
 
