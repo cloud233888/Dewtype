@@ -120,7 +120,7 @@ fun OnboardingScreen(
     if (showRestrictedHelpDialog) {
         AlertDialog(
             onDismissRequest = { showRestrictedHelpDialog = false },
-            title = { Text("Android 13+ Restricted Setting Help") },
+            title = { Text("Android 13+ 受限设置解锁说明") },
             text = {
                 Text(
                     "Because Dewtype is sideloaded (not from Play Store), Android blocks " +
@@ -140,21 +140,21 @@ fun OnboardingScreen(
                     )
                     context.startActivity(intent)
                 }) {
-                    Text("Open App Info")
+                    Text("打开应用详情")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRestrictedHelpDialog = false }) {
-                    Text("Close")
+                    Text("关闭")
                 }
             }
         )
     }
 
-    GlassScreen(title = "Set up Dewtype") {
+    GlassScreen(title = "配置 Dewtype") {
             Text(
-                text = "Dewtype puts a floating bubble over your normal keyboard and recognises your speech on this phone. " +
-                    "Using your own server is optional.",
+                text = "Dewtype 会在你常用键盘上方显示一个悬浮球，直接在本机完成离线语音转文字。" +
+                    "也可按需接入你自己的语音服务器。",
                 style = MaterialTheme.typography.bodyMedium
             )
 
@@ -169,10 +169,10 @@ fun OnboardingScreen(
 
             PermissionStepCard(
                 stepNumber = 1,
-                title = "Floating Bubble Overlay",
-                description = "Allows the small dictation bubble to appear over any app while you keep your normal keyboard.",
+                title = "悬浮窗权限",
+                description = "允许语音悬浮球与实时字幕条显示在其他应用上方。",
                 granted = status.overlayGranted,
-                buttonLabel = "Grant Overlay",
+                buttonLabel = "授予悬浮窗",
                 onAction = {
                     val intent = Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -184,11 +184,11 @@ fun OnboardingScreen(
 
             PermissionStepCard(
                 stepNumber = 2,
-                title = "Accessibility Text Insertion",
-                description = "Inserts dictated text into the focused text box and reads selected text for voice commands. Never reads, stores, or sends other screen content.",
+                title = "无障碍文本输入",
+                description = "将识别文字填入当前输入框。绝不读取、保存或上传其他屏幕内容。",
                 granted = status.accessibilityGranted,
-                buttonLabel = "Open Accessibility",
-                secondaryLabel = "Android 13+ blocked?",
+                buttonLabel = "打开无障碍",
+                secondaryLabel = "Android 13+ 无法开启？",
                 onSecondaryAction = { showRestrictedHelpDialog = true },
                 onAction = {
                     context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -197,10 +197,10 @@ fun OnboardingScreen(
 
             PermissionStepCard(
                 stepNumber = 3,
-                title = "Microphone (& Notification)",
-                description = "Records 16 kHz mono audio only while you tap or hold the bubble.",
+                title = "麦克风（与通知权限）",
+                description = "仅在你点击或按住悬浮球时录制 16 kHz 音频。",
                 granted = status.microphoneGranted,
-                buttonLabel = "Grant Microphone",
+                buttonLabel = "授予麦克风",
                 onAction = {
                     val perms = buildList {
                         add(Manifest.permission.RECORD_AUDIO)
@@ -214,10 +214,10 @@ fun OnboardingScreen(
 
             PermissionStepCard(
                 stepNumber = 4,
-                title = "Battery Optimization Exemption",
-                description = "Recommended so Android doesn't kill the floating bubble service in the background.",
+                title = "忽略电池优化",
+                description = "建议开启，防止系统在后台清理悬浮球服务。",
                 granted = status.batteryOptimizedExempt,
-                buttonLabel = "Exempt Battery",
+                buttonLabel = "关闭优化",
                 onAction = {
                     val intent = Intent(
                         Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
@@ -236,7 +236,7 @@ fun OnboardingScreen(
                 onClick = onFinished,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (coreReady) "Continue to Settings" else "Continue to Settings (Configure Later)")
+                Text(if (coreReady) "进入设置" else "先进入设置（稍后配置）")
             }
     }
 }
@@ -289,7 +289,7 @@ internal fun PermissionStepCard(
                         )
                     }
                     Text(
-                        text = if (granted) "Granted" else "Needed",
+                        text = if (granted) "已授权" else "待授权",
                         style = MaterialTheme.typography.labelMedium,
                         color = accentColor
                     )
@@ -307,7 +307,7 @@ internal fun PermissionStepCard(
                     }
                 } else {
                     OutlinedButton(onClick = onAction) {
-                        Text("Open Settings")
+                        Text("前往设置")
                     }
                 }
                 if (secondaryLabel != null && onSecondaryAction != null) {

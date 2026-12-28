@@ -161,7 +161,7 @@ fun FileJobRoute(jobId: String, onBack: () -> Unit) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("no stream")
                 }.isSuccess
             }
-            Toast.makeText(context, if (ok) "Saved" else "Could not save the file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, if (ok) "已保存" else "保存文件失败", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -179,15 +179,15 @@ fun FileJobRoute(jobId: String, onBack: () -> Unit) {
         onCopy = {
             val text = TranscriptExport.plainText(TranscriptDoc.of(job), timestamps)
             context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(job.title, text))
-            Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "已复制", Toast.LENGTH_SHORT).show()
         },
         onShare = {
             val text = TranscriptExport.plainText(TranscriptDoc.of(job), timestamps)
             if (text.length > 200_000) {
-                Toast.makeText(context, "Too long to share as text. Export it as a file instead.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "文本过长无法直接分享，请改用「导出」保存为文件。", Toast.LENGTH_LONG).show()
             } else {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, job.title).putExtra(Intent.EXTRA_TEXT, text)
-                context.startActivity(Intent.createChooser(send, "Share transcript").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivity(Intent.createChooser(send, "分享转录文本").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         },
         onExport = { format, md ->

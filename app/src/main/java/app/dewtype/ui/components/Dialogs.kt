@@ -69,7 +69,7 @@ fun CompactDialogCard(
         Text(title, style = MaterialTheme.typography.titleLarge, color = Hd.colors.textPrimary)
         content()
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("取消") }
             Button(onClick = onConfirm, enabled = confirmEnabled) { Text(confirmLabel) }
         }
     }

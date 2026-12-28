@@ -20,18 +20,18 @@ import app.dewtype.ui.theme.Hd
 /** Shown once after the permissions are granted: how to actually dictate. */
 @Composable
 fun TipScreen(onDone: () -> Unit) {
-    GlassScreen(title = "You're all set") {
+    GlassScreen(title = "准备就绪") {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             DropletMark(scale = 1.5f)
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                TipStep("1", "Focus a field", "Open any app and tap a text field.")
-                TipStep("2", "Tap the droplet", "The floating droplet starts listening.")
-                TipStep("3", "Speak", "Tap again when you finish and your words appear in the field.")
+                TipStep("1", "点击输入框", "打开任意应用并点击要输入文字的文本框。")
+                TipStep("2", "轻点悬浮球", "点击悬浮球开始语音识别（或应用内录）。")
+                TipStep("3", "开始说话", "说完后再次轻点悬浮球，文字将自动填入输入框。")
             }
         }
-        Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Got it") }
+        Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("知道了") }
     }
 }
 

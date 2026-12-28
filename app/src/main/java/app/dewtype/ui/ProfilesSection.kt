@@ -44,7 +44,7 @@ fun ProfilesSection(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(autoSummary, style = MaterialTheme.typography.titleMedium, color = Hd.colors.accent)
                 Text(
-                    "Dewtype detects the language and uses that profile's cleanup. Turn a profile off to lock to the other.",
+                    "Dewtype 会自动检测语言并应用对应配置的润色规则。关闭其他配置即可锁定单一语言。",
                     style = MaterialTheme.typography.bodySmall,
                     color = Hd.colors.textSecondary
                 )
@@ -55,9 +55,9 @@ fun ProfilesSection(
         val label = Languages.summary(only.languageCodes)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Locked to $label", style = MaterialTheme.typography.titleMedium, color = Hd.colors.accent)
+                Text("已锁定：$label", style = MaterialTheme.typography.titleMedium, color = Hd.colors.accent)
                 Text(
-                    "Turn on another profile to auto-detect between them.",
+                    "再启用一个配置即可自动切换识别。",
                     style = MaterialTheme.typography.bodySmall,
                     color = Hd.colors.textSecondary
                 )
@@ -108,14 +108,14 @@ fun ProfileCard(
                         Text(profile.name, style = MaterialTheme.typography.titleMedium)
                         if (isActive && profile.enabled) {
                             Spacer(Modifier.width(8.dp))
-                            StatusPill("Active")
+                            StatusPill("当前使用")
                         }
                     }
                     LanguageChips(profile.languageCodes)
-                    val cleanup = if (profile.cleanupEnabled) "Cleanup on" else "Cleanup off"
+                    val cleanup = if (profile.cleanupEnabled) "润色开" else "润色关"
                     val engineLabel = if (profile.isOnDevice) {
-                        "On this phone" + (app.dewtype.engine.ModelPacks.find(profile.packId)?.let { " · ${it.id}" } ?: " · no pack yet")
-                    } else profile.sttModel.ifBlank { "No model" }
+                        "本机离线" + (app.dewtype.engine.ModelPacks.find(profile.packId)?.let { " · ${it.id}" } ?: " · 未选语言包")
+                    } else profile.sttModel.ifBlank { "未设模型" }
                     Text(
                         "$engineLabel · $cleanup",
                         style = MaterialTheme.typography.bodySmall,
@@ -146,7 +146,7 @@ fun ProfileCard(
 fun LanguageChips(codes: Set<String>) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (codes.isEmpty()) {
-            StatusPill("Auto-detect", accent = false)
+            StatusPill("自动检测", accent = false)
         } else {
             codes.forEach { StatusPill(Languages.chipLabel(it), accent = true) }
         }

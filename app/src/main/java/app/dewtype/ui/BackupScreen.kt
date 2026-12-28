@@ -30,33 +30,33 @@ fun BackupScreen(
     initialSecrets: Boolean = false,
 ) {
     var secrets by rememberSaveable { mutableStateOf(initialSecrets) }
-    GlassScreen(title = "Export and import", onBack = onBack) {
+    GlassScreen(title = "导出与导入", onBack = onBack) {
         Text(
-            "Move your dictionary, snippets, server profiles and settings to another phone with a JSON file. Dewtype has no cloud sync.",
+            "通过 JSON 文件备份或迁移词典、短语、配置与设置。Dewtype 不提供云端同步。",
             style = MaterialTheme.typography.bodyMedium,
             color = Hd.colors.textSecondary,
         )
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Export", style = MaterialTheme.typography.titleMedium)
+                Text("导出", style = MaterialTheme.typography.titleMedium)
                 SwitchRow(
-                    "Include API keys and passwords",
-                    "Off by default. If on, the file contains your keys in plain text: store it somewhere private and delete it after importing.",
+                    "包含 API 密钥和密码",
+                    "默认关闭。开启后导出文件将以明文包含密钥，请妥善保管并在导入后及时删除。",
                     secrets,
                 ) { secrets = it }
                 HorizontalDivider(color = Hd.colors.divider)
-                Button(onClick = { onExport(secrets) }, modifier = Modifier.fillMaxWidth()) { Text("Export to file") }
+                Button(onClick = { onExport(secrets) }, modifier = Modifier.fillMaxWidth()) { Text("导出到文件") }
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Import", style = MaterialTheme.typography.titleMedium)
+                Text("导入", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Words and snippets are merged with yours, matching profiles are updated, and settings in the file replace your current ones. Keys and passwords are restored only if the file contains them.",
+                    "词典和短语将与现有内容合并，同名配置会更新，其他设置将按文件覆盖。",
                     style = MaterialTheme.typography.bodySmall,
                     color = Hd.colors.textSecondary,
                 )
-                OutlinedButton(onClick = { onImport(true) }, modifier = Modifier.fillMaxWidth()) { Text("Choose a file to import") }
+                OutlinedButton(onClick = { onImport(true) }, modifier = Modifier.fillMaxWidth()) { Text("选择备份文件导入") }
             }
         }
         if (message != null) {

@@ -27,12 +27,12 @@ class BubbleAppearanceScreenTest {
     @Test
     fun showsSlidersAndPreviewLabels() {
         rule.setContent { DewtypeTheme(true) { BubbleAppearanceScreen(BubbleAppearance(120, 60, false), {}, {}) } }
-        rule.onNodeWithText("Size").assertIsDisplayed()
+        rule.onNodeWithText("大小").assertIsDisplayed()
         rule.onNodeWithText("120%").assertIsDisplayed()
-        rule.onNodeWithText("Opacity").assertIsDisplayed()
+        rule.onNodeWithText("透明度").assertIsDisplayed()
         rule.onNodeWithText("60%").assertIsDisplayed()
-        rule.onNodeWithText("Active").assertIsDisplayed()
-        rule.onNodeWithText("Idle").assertIsDisplayed()
+        rule.onNodeWithText("录音中").assertIsDisplayed()
+        rule.onNodeWithText("空闲").assertIsDisplayed()
     }
 
     @Test
@@ -51,7 +51,7 @@ class BubbleAppearanceScreenTest {
         rule.setContent {
             DewtypeTheme(false) { BubbleAppearanceScreen(BubbleAppearance(140, 30, true), { last = it }, {}) }
         }
-        rule.onNodeWithText("Reset").performClick()
+        rule.onNodeWithText("重置").performClick()
         assertTrue(last == BubbleAppearance())
     }
 }

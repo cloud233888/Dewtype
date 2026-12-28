@@ -1,25 +1,25 @@
 <resources>
     <string name="app_name">Dewtype</string>
-    <string name="accessibility_service_label">Dewtype Text Insertion</string>
-    <string name="accessibility_service_description">Inserts dictated text into the currently focused text field and reads selected text for voice commands. Never reads, stores, or sends other screen content.</string>
+    <string name="accessibility_service_label">Dewtype 文本输入</string>
+    <string name="accessibility_service_description">将语音识别的文字输入到当前聚焦的输入框，并读取选中文字用于语音指令。绝不会读取、存储或上传其他屏幕内容。</string>
     <string name="tile_label">Dewtype</string>
-    <string name="notification_channel_name">Dictation Bubble</string>
-    <string name="notification_channel_description">Keeps the floating dictation bubble active while you dictate.</string>
-    <string name="notification_title">Dewtype is ready</string>
-    <string name="notification_text">Tap or hold the floating bubble to dictate.</string>
-    <string name="notification_recording">Listening… tap bubble to stop</string>
-    <string name="notification_processing">Transcribing…</string>
+    <string name="notification_channel_name">语音悬浮球</string>
+    <string name="notification_channel_description">在语音听写或应用内录期间保持悬浮球服务运行。</string>
+    <string name="notification_title">Dewtype 已就绪</string>
+    <string name="notification_text">轻点或长按悬浮球开始语音输入。</string>
+    <string name="notification_recording">正在收音… 轻点悬浮球停止</string>
+    <string name="notification_processing">正在识别…</string>
     <!-- Files tab (v0.6.0) -->
-    <string name="files_share_label">Transcribe with Dewtype</string>
-    <string name="files_channel_name">File transcription</string>
-    <string name="files_channel_description">Shows progress while Dewtype transcribes a recording.</string>
-    <string name="files_notif_title">Transcribing a recording</string>
-    <string name="files_notif_starting">Starting…</string>
-    <string name="files_notif_decoding">Reading the audio…</string>
-    <string name="files_notif_cleaning">Cleaning up the text…</string>
-    <string name="files_notif_progress">Piece %1$d of %2$d</string>
-    <string name="files_notif_done">Transcript ready</string>
-    <string name="files_cancel">Cancel</string>
-    <string name="files_status_cancelled">Cancelled</string>
-    <string name="files_status_failed">Failed</string>
+    <string name="files_share_label">使用 Dewtype 转录</string>
+    <string name="files_channel_name">文件转录</string>
+    <string name="files_channel_description">显示 Dewtype 转录音视频文件的进度。</string>
+    <string name="files_notif_title">正在转录录音文件</string>
+    <string name="files_notif_starting">正在启动…</string>
+    <string name="files_notif_decoding">正在解码音频…</string>
+    <string name="files_notif_cleaning">正在整理文本…</string>
+    <string name="files_notif_progress">第 %1$d / %2$d 段</string>
+    <string name="files_notif_done">转录完成</string>
+    <string name="files_cancel">取消</string>
+    <string name="files_status_cancelled">已取消</string>
+    <string name="files_status_failed">失败</string>
 </resources>

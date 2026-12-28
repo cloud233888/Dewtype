@@ -73,8 +73,8 @@ fun FileJobScreen(
             title = job.title,
             onBack = onBack,
             actions = {
-                IconButton(onClick = { renaming = true }) { Icon(Icons.Default.DriveFileRenameOutline, "Rename", tint = Hd.colors.textSecondary) }
-                IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Delete", tint = Hd.colors.textSecondary) }
+                IconButton(onClick = { renaming = true }) { Icon(Icons.Default.DriveFileRenameOutline, "重命名", tint = Hd.colors.textSecondary) }
+                IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "删除", tint = Hd.colors.textSecondary) }
             },
         ) {
             Text(
@@ -93,29 +93,29 @@ fun FileJobScreen(
                         }
                         job.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary) }
                         if (job.status == JobStatus.INTERRUPTED) {
-                            Text("Dewtype was stopped while this ran. Resume carries on from the last finished piece.", style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary)
+                            Text("转录过程中应用曾被停止，点击「继续」将从上次中断处接着转录。", style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (job.status.isActive) OutlinedButton(onClick = onCancel) { Text("Cancel") }
-                            if (job.status.canResume) app.dewtype.ui.components.Button(onClick = onResume) { Text("Resume") }
+                            if (job.status.isActive) OutlinedButton(onClick = onCancel) { Text("取消") }
+                            if (job.status.canResume) app.dewtype.ui.components.Button(onClick = onResume) { Text("继续") }
                         }
                     }
                 }
             }
             if (hasText) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FilterChip(selected = timestamps, onClick = { onTimestampsChange(!timestamps) }, label = { Text("Timestamps") })
-                    FilterChip(selected = editing, onClick = { onEditingChange(!editing) }, label = { Text(if (editing) "Done editing" else "Edit") })
+                    FilterChip(selected = timestamps, onClick = { onTimestampsChange(!timestamps) }, label = { Text("时间戳") })
+                    FilterChip(selected = editing, onClick = { onEditingChange(!editing) }, label = { Text(if (editing) "完成编辑" else "编辑") })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onCopy) { Icon(Icons.Default.ContentCopy, null); Text("  Copy") }
-                    TextButton(onClick = onShare) { Icon(Icons.Default.Share, null); Text("  Share") }
+                    TextButton(onClick = onCopy) { Icon(Icons.Default.ContentCopy, null); Text("  复制") }
+                    TextButton(onClick = onShare) { Icon(Icons.Default.Share, null); Text("  分享") }
                 }
-                Text("Export", style = MaterialTheme.typography.labelLarge, color = Hd.colors.textSecondary)
+                Text("导出", style = MaterialTheme.typography.labelLarge, color = Hd.colors.textSecondary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     OutlinedButton(onClick = { onExport(ExportFormat.TXT, MdTimestamps.HEADINGS) }) { Text("TXT") }
                     OutlinedButton(onClick = { onExport(ExportFormat.MARKDOWN, MdTimestamps.HEADINGS) }) { Text("Markdown") }
-                    if (timestamps) OutlinedButton(onClick = { onExport(ExportFormat.MARKDOWN, MdTimestamps.INLINE) }) { Text("MD, inline times") }
+                    if (timestamps) OutlinedButton(onClick = { onExport(ExportFormat.MARKDOWN, MdTimestamps.INLINE) }) { Text("MD（含时间戳）") }
                     OutlinedButton(onClick = { onExport(ExportFormat.DOCX, MdTimestamps.HEADINGS) }) { Text("Word") }
                 }
                 Card(Modifier.fillMaxWidth()) {
@@ -147,18 +147,18 @@ fun FileJobScreen(
                     }
                 }
             } else if (job.status == JobStatus.DONE) {
-                Text("No speech was found in this recording.", style = MaterialTheme.typography.bodyMedium, color = Hd.colors.textSecondary)
+                Text("未在此录音中检测到语音内容。", style = MaterialTheme.typography.bodyMedium, color = Hd.colors.textSecondary)
             }
         }
         if (renaming) {
             var name by remember { mutableStateOf(job.title) }
-            CompactDialog("Rename", "Save", name.isNotBlank(), { onRename(name); renaming = false }, { renaming = false }) {
+            CompactDialog("重命名", "保存", name.isNotBlank(), { onRename(name); renaming = false }, { renaming = false }) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = themedFieldColors())
             }
         }
         if (confirmDelete) {
-            CompactDialog("Delete this transcript?", "Delete", true, { confirmDelete = false; onDelete() }, { confirmDelete = false }) {
-                Text("The text and the stored audio are removed from this phone. The original recording is not touched.", style = MaterialTheme.typography.bodyMedium, color = Hd.colors.textSecondary)
+            CompactDialog("删除此转录记录？", "删除", true, { confirmDelete = false; onDelete() }, { confirmDelete = false }) {
+                Text("将删除本机保存的转录文本与缓存音频，不会影响原始录音文件。", style = MaterialTheme.typography.bodyMedium, color = Hd.colors.textSecondary)
             }
         }
     }

@@ -39,29 +39,29 @@ fun HistoryScreen(
 ) {
     val totalWords = entries.sumOf { it.words }
     GlassScreen(
-        title = "History",
+        title = "听写历史",
         onBack = onBack,
-        actions = { if (entries.isNotEmpty()) TextButton(onClick = onClear) { Text("Clear all") } },
+        actions = { if (entries.isNotEmpty()) TextButton(onClick = onClear) { Text("清空全部") } },
     ) {
         Card(Modifier.fillMaxWidth()) {
             SwitchRow(
-                "Keep a local history",
-                "Off by default. Saved only on this phone, never synced. Turning it off keeps what is saved until you clear it.",
+                "保存本地听写历史",
+                "默认关闭。仅保存在本机且不同步；关闭后已存记录仍会保留直至手动清空。",
                 enabled,
                 onEnabledChange,
             )
         }
         if (entries.isNotEmpty()) {
             Text(
-                "$totalWords words in ${entries.size} dictations",
+                "共 ${entries.size} 条听写，累计 $totalWords 词",
                 style = MaterialTheme.typography.titleMedium,
                 color = Hd.colors.accent,
             )
         }
         if (entries.isEmpty()) {
             EmptyState(
-                if (enabled) "Nothing yet" else "History is off",
-                if (enabled) "Your next dictations will appear here." else "Turn it on to keep the text you dictate, with a word count.",
+                if (enabled) "暂无记录" else "历史记录已关闭",
+                if (enabled) "之后的语音听写结果会显示在这里。" else "开启后将自动保存听写文本与字数统计。",
             )
         } else {
             Card(Modifier.fillMaxWidth()) {
@@ -81,10 +81,10 @@ fun HistoryScreen(
                             )
                         }
                         IconButton(onClick = { onCopy(e) }) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = Hd.colors.textSecondary)
+                            Icon(Icons.Default.ContentCopy, contentDescription = "复制", tint = Hd.colors.textSecondary)
                         }
                         IconButton(onClick = { onDelete(e) }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Hd.colors.textSecondary)
+                            Icon(Icons.Default.Delete, contentDescription = "删除", tint = Hd.colors.textSecondary)
                         }
                     }
                 }

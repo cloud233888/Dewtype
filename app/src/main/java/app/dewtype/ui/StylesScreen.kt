@@ -68,9 +68,9 @@ fun StylesScreen(
     var addingTo by rememberSaveable { mutableStateOf(initialAddApp) }
 
     Box(Modifier.fillMaxSize()) {
-        GlassScreen(title = "Writing style", onBack = onBack) {
+        GlassScreen(title = "写作风格", onBack = onBack) {
             Text(
-                "Choose how dictation reads in each kind of app. Style changes capitals and punctuation, and with AI Cleanup on it also adjusts the wording. Works in English and Persian.",
+                "为不同类型的应用设置输出风格（标点与格式；开启 AI 润色后也会调整措辞）。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Hd.colors.textSecondary,
             )
@@ -90,17 +90,17 @@ fun StylesScreen(
                         }
                         ExampleBox(StyleExamples.english(style), rtl = false)
                         if (category != AppCategory.OTHER) {
-                            Text("Applies to", style = MaterialTheme.typography.labelMedium, color = Hd.colors.textSecondary)
+                            Text("适用应用", style = MaterialTheme.typography.labelMedium, color = Hd.colors.textSecondary)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 KnownApps.builtInIn(category).filter { styles.customApps[it] == null }.forEach { AppChip(KnownApps.labelOf(it), null) }
                                 styles.customAppsIn(category).forEach { pkg ->
                                     AppChip(KnownApps.labelOf(pkg)) { onChange(styles.withoutApp(pkg)) }
                                 }
-                                AppChip("+ Add app", onClick = { addingTo = category })
+                                AppChip("+ 添加应用", onClick = { addingTo = category })
                             }
                         } else {
                             Text(
-                                "Every app not listed under another category.",
+                                "未归入其他分类的所有应用。",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Hd.colors.textSecondary,
                             )
@@ -108,7 +108,7 @@ fun StylesScreen(
                                 styles.customAppsIn(category).forEach { pkg ->
                                     AppChip(KnownApps.labelOf(pkg)) { onChange(styles.withoutApp(pkg)) }
                                 }
-                                AppChip("+ Add app", onClick = { addingTo = category })
+                                AppChip("+ 添加应用", onClick = { addingTo = category })
                             }
                         }
                     }
@@ -174,7 +174,7 @@ fun StylePickerDialog(category: AppCategory, current: WritingStyle, onSave: (Wri
     var selected by rememberSaveable { mutableStateOf(current) }
     CompactDialog(
         title = "${category.label} style",
-        confirmLabel = "Save",
+        confirmLabel = "保存",
         confirmEnabled = true,
         onConfirm = { onSave(selected) },
         onDismiss = onDismiss,
@@ -212,7 +212,7 @@ fun StylePickerDialog(category: AppCategory, current: WritingStyle, onSave: (Wri
                 }
             }
             Text(
-                "Examples are illustrative; AI Cleanup wording depends on your model.",
+                "示例仅供参考，实际润色效果取决于所选模型。",
                 style = MaterialTheme.typography.labelSmall,
                 color = Hd.colors.textTertiary,
             )
@@ -226,7 +226,7 @@ fun AddAppDialog(category: AppCategory, lastDictatedApp: String?, onAdd: (String
     val valid = KnownApps.isValidPackage(pkg.trim())
     CompactDialog(
         title = "Add app to ${category.label}",
-        confirmLabel = "Add",
+        confirmLabel = "添加",
         confirmEnabled = valid,
         onConfirm = { onAdd(pkg.trim()) },
         onDismiss = onDismiss,
@@ -234,11 +234,11 @@ fun AddAppDialog(category: AppCategory, lastDictatedApp: String?, onAdd: (String
         OutlinedTextField(
             value = pkg,
             onValueChange = { pkg = it },
-            label = { Text("Package name") },
+            label = { Text("应用包名") },
             placeholder = { Text("com.example.app") },
             singleLine = true,
             isError = pkg.isNotBlank() && !valid,
-            supportingText = { Text("Dewtype cannot list your apps. Use the app you last dictated into, or type its package name.") },
+            supportingText = { Text("Dewtype 不会读取你的已安装应用列表。可直接使用最近听写的应用或手动输入包名。") },
             modifier = Modifier.fillMaxWidth(),
             colors = themedFieldColors(),
         )

@@ -46,10 +46,10 @@ fun PacksScreen(
     selectedPackId: String? = null,
     onSelect: ((ModelPack) -> Unit)? = null,
 ) {
-    GlassScreen(title = "Language packs", onBack = onBack) {
+    GlassScreen(title = "离线语言包", onBack = onBack) {
         Text(
-            if (onSelect != null) "Pick the pack this profile uses. Speech is recognised on this phone; audio never leaves it."
-            else "Speech is recognised on this phone with a downloaded pack. Audio never leaves it.",
+            if (onSelect != null) "选择此配置使用的离线语言包。语音全程在本机识别，不上传云端。"
+            else "下载离线语言包后即可在本机直接识别，无需联网。",
             style = MaterialTheme.typography.bodyMedium,
             color = Hd.colors.textSecondary,
         )
@@ -93,8 +93,8 @@ private fun PackRow(
                 Text(PackLabels.title(pack), style = MaterialTheme.typography.titleMedium)
                 Text(PackLabels.subtitle(pack), style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary)
             }
-            if (selected) StatusPill("In use")
-            else if (status is PackStatus.Installed) StatusPill("Downloaded", accent = false)
+            if (selected) StatusPill("使用中")
+            else if (status is PackStatus.Installed) StatusPill("已下载", accent = false)
         }
         when (status) {
             is PackStatus.Downloading -> {
@@ -115,14 +115,14 @@ private fun PackRow(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when (status) {
-                is PackStatus.Downloading -> OutlinedButton(onClick = onCancel) { Text("Cancel") }
+                is PackStatus.Downloading -> OutlinedButton(onClick = onCancel) { Text("取消") }
                 is PackStatus.Installed -> {
-                    if (onSelect != null && !selected) Button(onClick = onSelect) { Text("Use") }
-                    TextButton(onClick = onDelete) { Text("Delete") }
+                    if (onSelect != null && !selected) Button(onClick = onSelect) { Text("使用") }
+                    TextButton(onClick = onDelete) { Text("删除") }
                 }
                 else -> {
                     Button(onClick = { onDownload(); onSelect?.invoke() }) {
-                        Text(if (onSelect != null) "Download and use" else "Download")
+                        Text(if (onSelect != null) "下载并使用" else "下载")
                     }
                 }
             }
@@ -146,11 +146,11 @@ fun LanguageSetupCard(
     val onDevice = profiles.filter { it.isOnDevice }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Your languages", style = MaterialTheme.typography.titleMedium)
+            Text("选择语言", style = MaterialTheme.typography.titleMedium)
             if (onDevice.isNotEmpty() || profiles.isNotEmpty()) {
                 if (onDevice.isEmpty()) {
                     Text(
-                        "You use your own server. You can add a pack for this phone any time in Settings.",
+                        "当前使用自建服务器。你随时可以在设置中下载本机离线语言包。",
                         style = MaterialTheme.typography.bodySmall,
                         color = Hd.colors.textSecondary,
                     )
@@ -186,7 +186,7 @@ fun LanguageSetupCard(
                 )
             }
             Button(onClick = { onDownload(chosen) }, enabled = plan.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
-                Text("Download")
+                Text("下载")
             }
         }
     }
@@ -210,26 +210,26 @@ private fun PackProgressLine(pack: ModelPack, status: PackStatus) {
                     color = Hd.colors.textSecondary,
                 )
             }
-            PackStatus.Installed -> Text("Ready", style = MaterialTheme.typography.bodySmall, color = Hd.colors.success)
+            PackStatus.Installed -> Text("已就绪", style = MaterialTheme.typography.bodySmall, color = Hd.colors.success)
             is PackStatus.Failed -> Text(status.message, style = MaterialTheme.typography.bodySmall, color = Hd.colors.danger)
-            PackStatus.NotInstalled -> Text("Not downloaded. Open Settings → Language packs.", style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary)
+            PackStatus.NotInstalled -> Text("未下载。请前往「设置 → 离线语言包」。", style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary)
         }
     }
 }
 
-/** "On this phone / Own server" switch at the top of a profile. */
+/** "本机离线 / 自建服务器" switch at the top of a profile. */
 @Composable
 fun EngineChooser(engine: app.dewtype.data.SpeechEngine, onChange: (app.dewtype.data.SpeechEngine) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Speech engine", style = MaterialTheme.typography.labelLarge)
+        Text("语音识别引擎", style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             app.dewtype.data.SpeechEngine.entries.forEach { e ->
                 FilterChip(selected = engine == e, onClick = { onChange(e) }, label = { Text(e.label) })
             }
         }
         Text(
-            if (engine == app.dewtype.data.SpeechEngine.ON_DEVICE) "Recognises speech on this phone with a downloaded language pack. Works offline."
-            else "Sends audio to your own OpenAI-compatible speech server.",
+            if (engine == app.dewtype.data.SpeechEngine.ON_DEVICE) "使用已下载的离线语言包在本机识别，无需联网。"
+            else "将音频发送到你自己的 OpenAI 兼容语音服务器。",
             style = MaterialTheme.typography.bodySmall,
             color = Hd.colors.textSecondary,
         )
@@ -241,11 +241,11 @@ fun EngineChooser(engine: app.dewtype.data.SpeechEngine, onChange: (app.dewtype.
 fun ProfilePackRow(packId: String, status: PackStatus?, onClick: () -> Unit) {
     val pack = ModelPacks.find(packId)
     val state = when {
-        pack == null -> "Choose"
+        pack == null -> "选择"
         status is PackStatus.Downloading -> "${(status.fraction * 100).toInt()}%"
-        status is PackStatus.Installed -> "Ready"
-        status is PackStatus.Failed -> "Failed"
-        else -> "Download"
+        status is PackStatus.Installed -> "已就绪"
+        status is PackStatus.Failed -> "失败"
+        else -> "下载"
     }
     Row(
         Modifier.fillMaxWidth().clickableRow(onClick),
@@ -253,9 +253,9 @@ fun ProfilePackRow(packId: String, status: PackStatus?, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text("Language pack", style = MaterialTheme.typography.titleMedium)
+            Text("语言包", style = MaterialTheme.typography.titleMedium)
             Text(
-                pack?.let { "${PackLabels.title(it)} · ${ModelPacks.formatMb(it.downloadBytes)}" } ?: "No pack chosen yet",
+                pack?.let { "${PackLabels.title(it)} · ${ModelPacks.formatMb(it.downloadBytes)}" } ?: "尚未选择语言包",
                 style = MaterialTheme.typography.bodySmall,
                 color = Hd.colors.textSecondary,
             )

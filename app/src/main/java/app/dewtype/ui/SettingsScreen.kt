@@ -181,7 +181,7 @@ fun SettingsScreen(
     val urlValidationError = remember(baseUrl, editingOnDevice) {
         when {
             editingOnDevice -> null
-            baseUrl.isBlank() -> "Enter your server URL."
+            baseUrl.isBlank() -> "请输入你的服务器地址。"
             else -> runCatching { UrlPolicy.validateUrl(baseUrl) }.exceptionOrNull()?.message
         }
     }
@@ -223,7 +223,7 @@ fun SettingsScreen(
     if (showPresetDialog) {
         AlertDialog(
             onDismissRequest = { showPresetDialog = false },
-            title = { Text("New profile") },
+            title = { Text("新建配置") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
@@ -238,12 +238,12 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
-                            Text("On this phone", style = MaterialTheme.typography.titleSmall)
-                            Text("Download a language pack. Works offline.", style = MaterialTheme.typography.bodySmall)
+                            Text("本机离线识别", style = MaterialTheme.typography.titleSmall)
+                            Text("下载语言包，无需联网即可离线识别。", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     Text(
-                        "Or your own server:",
+                        "或使用自建服务器：",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     ProfilePreset.entries.forEach { preset ->
@@ -268,7 +268,7 @@ fun SettingsScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showPresetDialog = false }) {
-                    Text("Cancel")
+                    Text("取消")
                 }
             }
         )
@@ -278,11 +278,11 @@ fun SettingsScreen(
         title = "Dewtype",
         actions = {
             TextButton(onClick = onOpenOnboarding) {
-                Text("Permissions")
+                Text("权限设置")
             }
         }
     ) {
-            SectionHeader("Profiles", "Each profile runs on this phone or on your own server, with its own languages and cleanup.")
+            SectionHeader("语音配置", "每个配置可选择本机离线或自建服务器，并独立设置语言和文本整理。")
 
             if (settings.profiles.none { it.isOnDevice }) {
                 Card(modifier = Modifier.fillMaxWidth()) {
@@ -290,17 +290,17 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Download a language", style = MaterialTheme.typography.titleMedium)
+                        Text("下载语言包", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Dictate on this phone, with no server. Pick a language pack and Dewtype recognises speech offline.",
+                            "无需服务器，在本机离线语音转文字。下载对应语言包即可直接使用。",
                             style = MaterialTheme.typography.bodySmall,
                             color = Hd.colors.textSecondary,
                         )
                         Button(onClick = { onOpenPacks(null) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Download a language")
+                            Text("下载语言包")
                         }
                         TextButton(onClick = onOpenOnboarding) {
-                            Text("Show setup again")
+                            Text("重新查看引导")
                         }
                     }
                 }
@@ -317,14 +317,14 @@ fun SettingsScreen(
                             val exported = repository.exportProfilesWithoutSecrets(settings.profiles)
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             clipboard?.setPrimaryClip(ClipData.newPlainText("Dewtype profiles", exported))
-                            Toast.makeText(context, "Exported profiles JSON (no secrets) to clipboard.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "已导出配置 JSON（不含密钥）到剪贴板。", Toast.LENGTH_SHORT).show()
                         }) {
-                            Text("Export")
+                            Text("导出")
                         }
                     }
                     Button(onClick = { showPresetDialog = true }) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(" New")
+                        Text(" 新建")
                     }
                 }
             }
@@ -335,13 +335,13 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("No profiles yet", style = MaterialTheme.typography.titleMedium)
+                        Text("暂无配置", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Download a language pack to dictate on this phone, or add your own server.",
+                            "下载本机离线语言包，或添加你自己的语音服务器。",
                             style = MaterialTheme.typography.bodySmall
                         )
                         Button(onClick = { showPresetDialog = true }) {
-                            Text("Create First Profile")
+                            Text("创建首个配置")
                         }
                     }
                 }
@@ -366,7 +366,7 @@ fun SettingsScreen(
                         scope.launch {
                             val ok = repository.setProfileEnabled(id, enabled)
                             if (!ok) {
-                                Toast.makeText(context, "Keep at least one profile on.", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "请至少保留一个已启用的配置。", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -386,9 +386,9 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Languages", style = MaterialTheme.typography.titleMedium)
+                        Text("识别语言", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Lock this profile to one language for the most accurate results, or leave on auto-detect.",
+                            "锁定单一语言可获得最高准确率，或保持自动检测。",
                             style = MaterialTheme.typography.bodySmall,
                             color = Hd.colors.textSecondary
                         )
@@ -403,7 +403,7 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = profileName,
                     onValueChange = { profileName = it },
-                    label = { Text("Profile Name") },
+                    label = { Text("配置名称") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -412,7 +412,7 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = baseUrl,
                     onValueChange = { baseUrl = it },
-                    label = { Text("Server URL (${profilePreset.urlPlaceholder})") },
+                    label = { Text("服务器地址 (${profilePreset.urlPlaceholder})") },
                     singleLine = true,
                     isError = urlValidationError != null,
                     supportingText = urlValidationError?.let { err -> { Text(err) } },
@@ -420,7 +420,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Authentication", style = MaterialTheme.typography.labelLarge)
+                Text("身份验证", style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -447,7 +447,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = bearerToken,
                             onValueChange = { bearerToken = it },
-                            label = { Text("Bearer API Key (stored encrypted)") },
+                            label = { Text("Bearer API 密钥（加密存储）") },
                             singleLine = true,
                             visualTransformation = if (showSecret) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -465,14 +465,14 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = basicUsername,
                             onValueChange = { basicUsername = it },
-                            label = { Text("HTTP Basic Username") },
+                            label = { Text("HTTP Basic 用户名") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = basicPassword,
                             onValueChange = { basicPassword = it },
-                            label = { Text("HTTP Basic Password (stored encrypted)") },
+                            label = { Text("HTTP Basic 密码（加密存储）") },
                             singleLine = true,
                             visualTransformation = if (showSecret) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -490,14 +490,14 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = customHeaderName,
                             onValueChange = { customHeaderName = it },
-                            label = { Text("Header Name (e.g. X-API-Key)") },
+                            label = { Text("请求头名称（如 X-API-Key）") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = customHeaderValue,
                             onValueChange = { customHeaderValue = it },
-                            label = { Text("Header Value (stored encrypted)") },
+                            label = { Text("请求头值（加密存储）") },
                             singleLine = true,
                             visualTransformation = if (showSecret) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -516,7 +516,7 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = sttModel,
                     onValueChange = { sttModel = it },
-                    label = { Text("STT Model (e.g. whisper-large-v3-turbo)") },
+                    label = { Text("语音识别模型（如 whisper-large-v3-turbo）") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -527,9 +527,9 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Trust my own CA (user-added TLS certificates)", style = MaterialTheme.typography.bodyMedium)
+                        Text("信任自定义 CA 证书", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Off by default. Enable only for private HTTPS servers signed by your own CA.",
+                            "默认关闭。仅在使用自签证书的私有 HTTPS 服务器时开启。",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -547,9 +547,9 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("AI Cleanup (Optional)", style = MaterialTheme.typography.titleMedium)
+                        Text("AI 文本润色（可选）", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Calls /v1/chat/completions. Falls back to raw text on error or after 3 s.",
+                            "调用 /v1/chat/completions 优化标点与口语；出错或超时 3 秒自动回退为原始识别结果。",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -563,7 +563,7 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = llmUrl,
                         onValueChange = { llmUrl = it },
-                        label = { Text("LLM Server URL (e.g. http://100.x.y.z:11434)") },
+                        label = { Text("LLM 服务器地址（如 http://100.x.y.z:11434）") },
                         singleLine = true,
                         isError = llmUrlValidationError != null,
                         supportingText = llmUrlValidationError?.let { err -> { Text(err) } },
@@ -574,7 +574,7 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = llmApiKey,
                         onValueChange = { llmApiKey = it },
-                        label = { Text("LLM API Key (optional, stored encrypted)") },
+                        label = { Text("LLM API 密钥（可选，加密存储）") },
                         singleLine = true,
                         visualTransformation = if (showLlmKey) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
@@ -591,7 +591,7 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = llmModel,
                         onValueChange = { llmModel = it },
-                        label = { Text("LLM Model (e.g. qwen2.5:7b)") },
+                        label = { Text("LLM 模型（如 qwen2.5:7b）") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -599,13 +599,13 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = llmPrompt,
                         onValueChange = { llmPrompt = it },
-                        label = { Text("Cleanup System Prompt") },
+                        label = { Text("润色系统提示词") },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     TextButton(onClick = { llmPrompt = AppSettings.DEFAULT_CLEANUP_PROMPT }) {
-                        Text("Reset prompt to default")
+                        Text("恢复默认提示词")
                     }
                 }
 
@@ -621,11 +621,11 @@ fun SettingsScreen(
                             val (draftProfile, draftSecrets) = buildDraftProfile()
                             scope.launch {
                                 repository.saveProfile(draftProfile, draftSecrets, setActive = true)
-                                statusBanner = "Saved profile '${draftProfile.name}'."
+                                statusBanner = "已保存配置「${draftProfile.name}」。"
                             }
                         }
                     ) {
-                        Text("Save Profile")
+                        Text("保存配置")
                     }
 
                     if (!onDevice) OutlinedButton(
@@ -653,7 +653,7 @@ fun SettingsScreen(
                         if (testingConnection) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         } else {
-                            Text("Test connection")
+                            Text("测试连接")
                         }
                     }
 
@@ -664,10 +664,10 @@ fun SettingsScreen(
                             scope.launch {
                                 repository.deleteProfile(idToDelete)
                                 testResult = null
-                                statusBanner = "Profile deleted."
+                                statusBanner = "已删除配置。"
                             }
                         }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete profile")
+                            Icon(Icons.Default.Delete, contentDescription = "删除配置")
                         }
                     }
                 }
@@ -688,7 +688,7 @@ fun SettingsScreen(
             }
 
 
-            SectionHeader("General", "The floating droplet, history and your word lists.")
+            SectionHeader("常规设置", "悬浮球、悬浮字幕、应用内录、历史记录与词库设置。")
 
             // --- Floating Bubble Control Card ---
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -702,12 +702,12 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Floating Dictation Bubble", style = MaterialTheme.typography.titleMedium)
+                            Text("语音悬浮球", style = MaterialTheme.typography.titleMedium)
                             Text(
                                 text = if (a11yConnected) {
-                                    "Tap bubble to dictate; long-press bubble to switch profile."
+                                    "轻点悬浮球开始/停止录音；长按切换配置。"
                                 } else {
-                                    "Accessibility not enabled — tap Permissions to set up."
+                                    "无障碍服务未开启 — 请点击右上角「权限设置」配置。"
                                 },
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -727,7 +727,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "Show bubble only when the keyboard is open",
+                            "仅在弹出输入法键盘时显示悬浮球",
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
@@ -743,7 +743,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "Auto-stop recording on silence (VAD)",
+                            "静音自动停止录音（VAD）",
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
@@ -762,10 +762,10 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Hold to talk", style = MaterialTheme.typography.titleMedium)
+                        Text("按住说话", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            if (settings.holdToTalk) "Press and hold the droplet to dictate, release to insert. Tap still toggles hands-free. Switch profiles from the notification or the Quick Settings tile."
-                            else "Tap the droplet to start and stop. Turn on to also press and hold for push-to-talk.",
+                            if (settings.holdToTalk) "长按悬浮球录音，松手即识别输入；轻点仍可自由开关。可通过通知栏或快捷磁贴切换配置。"
+                            else "默认轻点悬浮球开始/停止。开启后同时支持按住说话、松手发送。",
                             style = MaterialTheme.typography.bodySmall,
                             color = Hd.colors.textSecondary
                         )
@@ -779,8 +779,8 @@ fun SettingsScreen(
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 SwitchRow(
-                    title = "Check and cancel buttons",
-                    subtitle = "While recording in tap mode, show a check to insert and an X to discard. Off by default; not shown with Hold to talk.",
+                    title = "录音确认与取消按钮",
+                    subtitle = "轻点录音时在悬浮球旁显示「✓ 确认」与「✕ 取消」按钮（按住说话模式下不显示）。",
                     checked = settings.bubbleControls,
                     onCheckedChange = { scope.launch { repository.setBubbleControls(it) } }
                 )
@@ -788,7 +788,7 @@ fun SettingsScreen(
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 SwitchRow(
-                    title = "悬浮字幕 / Floating subtitles",
+                    title = "悬浮字幕（实时预览）",
                     subtitle = "录音或内录时在屏幕下方显示可拖动实时字幕条，识别完成后自动淡出。",
                     checked = settings.floatingSubtitle,
                     onCheckedChange = { scope.launch { repository.setFloatingSubtitle(it) } }
@@ -797,7 +797,7 @@ fun SettingsScreen(
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 SwitchRow(
-                    title = "应用内录 / Internal audio capture (Android 10+)",
+                    title = "应用内录模式（Android 10+）",
                     subtitle = "捕获其他应用播放的声音进行语音转文字（需授予系统内录权限；部分禁止内录的应用会静音）。关闭则使用麦克风。",
                     checked = settings.internalAudioCapture,
                     onCheckedChange = { scope.launch { repository.setInternalAudioCapture(it) } }
@@ -817,51 +817,51 @@ fun SettingsScreen(
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 NavRow(
-                    title = "Language packs",
-                    subtitle = "Download or delete the packs that recognise speech on this phone.",
-                    trailing = packStatus.values.count { it is app.dewtype.engine.PackStatus.Installed }.let { if (it == 0) "None" else "$it" },
+                    title = "离线语言包",
+                    subtitle = "下载或管理本机离线语音识别语言包。",
+                    trailing = packStatus.values.count { it is app.dewtype.engine.PackStatus.Installed }.let { if (it == 0) "未安装" else "${it} 个" },
                     onClick = { onOpenPacks(null) }
                 )
             }
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 NavRow(
-                    title = "Export and import",
-                    subtitle = "Back up or move dictionary, snippets, profiles and settings.",
+                    title = "导出与导入",
+                    subtitle = "备份或迁移词典、快捷短语、配置与设置。",
                     onClick = { onNavigate(Route.BACKUP) }
                 )
             }
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 NavRow(
-                    title = "History",
-                    subtitle = "Optional local list of what you dictated, with a word count.",
-                    trailing = if (settings.historyEnabled) "On" else "Off",
+                    title = "听写历史",
+                    subtitle = "仅保存在本机的听写历史记录与字数统计。",
+                    trailing = if (settings.historyEnabled) "已开启" else "已关闭",
                     onClick = { onNavigate(Route.HISTORY) }
                 )
             }
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 NavRow(
-                    title = "Writing style",
-                    subtitle = "Personal, Work, Email and Other, each with its own tone.",
+                    title = "写作风格",
+                    subtitle = "按聊天、办公、邮件等应用类型自动调整语气与标点。",
                     onClick = { onNavigate(Route.STYLES) }
                 )
             }
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 NavRow(
-                    title = "Cleanup rules",
-                    subtitle = "Self-correction, spoken punctuation and lists, per language.",
-                    trailing = settings.cleanup.languages.sorted().joinToString(" ") { it.uppercase() }.ifEmpty { "Off" },
+                    title = "润色规则",
+                    subtitle = "按语言配置口误修正、口语标点与编号列表。",
+                    trailing = settings.cleanup.languages.sorted().joinToString(" ") { it.uppercase() }.ifEmpty { "关闭" },
                     onClick = { onNavigate(Route.CLEANUP) }
                 )
             }
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 NavRow(
-                    title = "Bubble appearance",
-                    subtitle = "Size, opacity and shrink to a dot, with a live preview.",
+                    title = "悬浮球外观",
+                    subtitle = "调整悬浮球大小、透明度及空闲缩小为圆点。",
                     trailing = "${settings.bubble.sizePercent}%",
                     onClick = { onNavigate(Route.BUBBLE) }
                 )
@@ -870,15 +870,15 @@ fun SettingsScreen(
             // --- Dictionary and snippets live on their own screens ---
             Card(modifier = Modifier.fillMaxWidth()) {
                 NavRow(
-                    title = "Dictionary",
-                    subtitle = "Names and jargon to spell correctly.",
+                    title = "自定义词典",
+                    subtitle = "添加人名、专业术语以提升识别准确率。",
                     trailing = settings.dictionaryTerms.size.toString(),
                     onClick = { onNavigate(Route.DICTIONARY) }
                 )
                 HorizontalDivider(color = Hd.colors.divider, modifier = Modifier.padding(horizontal = 16.dp))
                 NavRow(
-                    title = "Snippets",
-                    subtitle = "Short trigger phrases that expand to saved text.",
+                    title = "快捷短语",
+                    subtitle = "说出简短触发词即可自动展开为完整文本。",
                     trailing = settings.snippets.size.toString(),
                     onClick = { onNavigate(Route.SNIPPETS) }
                 )
@@ -891,7 +891,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Filter bad transcripts", style = MaterialTheme.typography.titleMedium)
+                        Text("过滤异常识别结果", style = MaterialTheme.typography.titleMedium)
                         Text(
                             "Collapse runaway repeats (\"that that that\", looping syllables) and drop words in a script outside your selected languages. Short repeats like \"very very\" are kept.",
                             style = MaterialTheme.typography.bodySmall,
@@ -905,7 +905,7 @@ fun SettingsScreen(
                 }
             }
 
-            SectionHeader("Privacy", "Dewtype has no cloud account, analytics or tracking. On-device profiles keep audio on this phone; own-server profiles send it only to your server.")
+            SectionHeader("隐私保护", "Dewtype 无云端账号、无统计追踪。离线模式音频全程留在本机；自建模式仅发往你自己的服务器。")
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -914,9 +914,9 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Protect sensitive fields", style = MaterialTheme.typography.titleMedium)
+                        Text("保护密码与敏感输入框", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Hide the droplet and never record, insert or read text in password, card, PIN and one-time-code fields. Needs the accessibility service.",
+                            "在密码、银行卡、PIN 与验证码输入框中自动隐藏悬浮球且禁止录音/读取（需无障碍权限）。",
                             style = MaterialTheme.typography.bodySmall,
                             color = Hd.colors.textSecondary
                         )
@@ -935,9 +935,9 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Last Dictation (Debug)", style = MaterialTheme.typography.titleLarge)
+                    Text("最近一次听写（调试信息）", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "In-memory only, cleared on restart, never logged to disk.",
+                        "仅存于内存，重启即清除，不会写入磁盘。",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -948,12 +948,12 @@ fun SettingsScreen(
                             clipboard?.setPrimaryClip(
                                 ClipData.newPlainText("Dewtype debug", lastDebug!!.formatForClipboard())
                             )
-                            Toast.makeText(context, "Copied debug info to clipboard.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "已复制调试信息到剪贴板。", Toast.LENGTH_SHORT).show()
                         }) {
-                            Text("Copy")
+                            Text("复制")
                         }
                         TextButton(onClick = { LastDictationDebugStore.clear() }) {
-                            Text("Clear")
+                            Text("清除")
                         }
                     }
                 }
@@ -967,7 +967,7 @@ fun SettingsScreen(
                     val dbg = lastDebug
                     if (dbg == null) {
                         Text(
-                            "No dictation recorded in this session yet.",
+                            "本次会话尚无听写记录。",
                             style = MaterialTheme.typography.bodySmall
                         )
                     } else {
@@ -1003,11 +1003,11 @@ fun SessionLimitRow(seconds: Int, onCommit: (Int) -> Unit) {
     val steps = (SessionLimit.MAX_SECONDS - SessionLimit.MIN_SECONDS) / SessionLimit.STEP_SECONDS - 1
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Session limit", style = MaterialTheme.typography.titleMedium)
+            Text("单次录音时长上限", style = MaterialTheme.typography.titleMedium)
             Text(SessionLimit.format(draft.toInt()), style = MaterialTheme.typography.bodyMedium, color = Hd.colors.accent)
         }
         Text(
-            "Dewtype warns a minute before the limit, then stops and still transcribes what you recorded.",
+            "到达上限前 1 分钟会发出提醒，超时自动停止并转录已录内容。",
             style = MaterialTheme.typography.bodySmall,
             color = Hd.colors.textSecondary
         )
@@ -1027,14 +1027,14 @@ fun QuietSpeechRows(tuning: AudioTuning, onCommit: (AudioTuning) -> Unit) {
     var gain by remember(tuning.gainPercent) { mutableStateOf(tuning.gainPercent.toFloat()) }
     var sens by remember(tuning.sensitivityPercent) { mutableStateOf(tuning.sensitivityPercent.toFloat()) }
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Quiet speech", style = MaterialTheme.typography.titleMedium)
+        Text("低音量与灵敏度调节", style = MaterialTheme.typography.titleMedium)
         Text(
-            "If Dewtype cuts you off or misses soft speech, raise the gain and the sensitivity.",
+            "如果轻声说话容易被截断或漏识别，可适当调高输入增益与灵敏度。",
             style = MaterialTheme.typography.bodySmall,
             color = Hd.colors.textSecondary
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Input gain", style = MaterialTheme.typography.bodyMedium)
+            Text("输入增益", style = MaterialTheme.typography.bodyMedium)
             Text("${gain.toInt()}%", style = MaterialTheme.typography.bodyMedium, color = Hd.colors.accent)
         }
         app.dewtype.ui.components.Slider(
@@ -1043,7 +1043,7 @@ fun QuietSpeechRows(tuning: AudioTuning, onCommit: (AudioTuning) -> Unit) {
             onValueChangeFinished = { onCommit(AudioTuning(gain.toInt(), sens.toInt())) }
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Speech sensitivity", style = MaterialTheme.typography.bodyMedium)
+            Text("语音灵敏度", style = MaterialTheme.typography.bodyMedium)
             Text("${sens.toInt()}%", style = MaterialTheme.typography.bodyMedium, color = Hd.colors.accent)
         }
         app.dewtype.ui.components.Slider(

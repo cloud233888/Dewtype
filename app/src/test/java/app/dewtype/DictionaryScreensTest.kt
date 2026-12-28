@@ -30,8 +30,8 @@ class DictionaryScreensTest {
 
     @Test fun emptyDictionaryShowsEmptyStateAndNoSearchField() {
         rule.setContent { DewtypeTheme(true) { DictionaryScreen(emptyList(), {}, {}) } }
-        rule.onNodeWithText("No words yet").assertIsDisplayed()
-        rule.onNodeWithText("Search words").assertDoesNotExistCompat()
+        rule.onNodeWithText("暂无词汇").assertIsDisplayed()
+        rule.onNodeWithText("搜索词汇").assertDoesNotExistCompat()
         rule.onNodeWithContentDescription("Add word").assertIsDisplayed()
     }
 
@@ -42,43 +42,43 @@ class DictionaryScreensTest {
         rule.onNodeWithText("Beta").assertIsDisplayed()
         rule.onNodeWithText("Alpha").assertDoesNotExistCompat()
         rule.onNode(hasSetTextAction()).performTextInput("zzz")
-        rule.onNodeWithText("No matches").assertIsDisplayed()
+        rule.onNodeWithText("无匹配结果").assertIsDisplayed()
     }
 
     @Test fun fabOpensCompactDialogAndAddAppendsWord() {
         var result: List<String>? = null
         rule.setContent { DewtypeTheme(true) { DictionaryScreen(listOf("Alpha"), { result = it }, {}) } }
         rule.onNodeWithContentDescription("Add word").performClick()
-        rule.onNodeWithText("Add word").assertIsDisplayed()
-        rule.onNodeWithText("Add").assertIsNotEnabled()
-        rule.onNodeWithText("Word or name").performTextInput("Gamma")
-        rule.onNodeWithText("Add").assertIsEnabled().performClick()
+        rule.onNodeWithText("添加词汇").assertIsDisplayed()
+        rule.onNodeWithText("添加").assertIsNotEnabled()
+        rule.onNodeWithText("词汇或名称").performTextInput("Gamma")
+        rule.onNodeWithText("添加").assertIsEnabled().performClick()
         assertEquals(listOf("Alpha", "Gamma"), result)
     }
 
     @Test fun duplicateWordIsRejectedWithMessage() {
         rule.setContent { DewtypeTheme(true) { DictionaryScreen(listOf("Alpha"), {}, {}, initialShowAdd = true) } }
-        rule.onNodeWithText("Word or name").performTextInput("alpha")
+        rule.onNodeWithText("词汇或名称").performTextInput("alpha")
         rule.onNodeWithText("\"alpha\" is already in your dictionary.").assertIsDisplayed()
-        rule.onNodeWithText("Add").assertIsNotEnabled()
+        rule.onNodeWithText("添加").assertIsNotEnabled()
     }
 
     @Test fun cancelClosesDialogWithoutChange() {
         var called = false
         rule.setContent { DewtypeTheme(true) { DictionaryScreen(listOf("Alpha"), { called = true }, {}, initialShowAdd = true) } }
-        rule.onNodeWithText("Cancel").performClick()
-        rule.onNodeWithText("Word or name").assertDoesNotExistCompat()
+        rule.onNodeWithText("取消").performClick()
+        rule.onNodeWithText("词汇或名称").assertDoesNotExistCompat()
         assertEquals(false, called)
     }
 
     @Test fun snippetsEmptyStateAndAddFlow() {
         var result: List<Snippet>? = null
         rule.setContent { DewtypeTheme(false) { SnippetsScreen(emptyList(), { result = it }, {}) } }
-        rule.onNodeWithText("No snippets yet").assertIsDisplayed()
+        rule.onNodeWithText("暂无短语").assertIsDisplayed()
         rule.onNodeWithContentDescription("Add snippet").performClick()
-        rule.onNodeWithText("Trigger phrase").performTextInput("sig")
-        rule.onNodeWithText("Text to insert").performTextInput("Thanks")
-        rule.onNodeWithText("Add").performClick()
+        rule.onNodeWithText("触发短语").performTextInput("sig")
+        rule.onNodeWithText("展开内容").performTextInput("Thanks")
+        rule.onNodeWithText("添加").performClick()
         assertEquals(listOf(Snippet("sig", "Thanks")), result)
     }
 
@@ -86,9 +86,9 @@ class DictionaryScreensTest {
         var result: List<Snippet>? = null
         rule.setContent { DewtypeTheme(false) { SnippetsScreen(listOf(Snippet("sig", "Thanks")), { result = it }, {}) } }
         rule.onNodeWithText("sig").performClick()
-        rule.onNodeWithText("Edit snippet").assertIsDisplayed()
-        rule.onNodeWithText("Text to insert").performTextInput("Many ")
-        rule.onNodeWithText("Save").performClick()
+        rule.onNodeWithText("编辑短语").assertIsDisplayed()
+        rule.onNodeWithText("展开内容").performTextInput("Many ")
+        rule.onNodeWithText("保存").performClick()
         assertEquals(listOf(Snippet("sig", "Many Thanks")), result)
     }
 }

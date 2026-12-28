@@ -45,8 +45,8 @@ class CompactDialogImeTest {
                 }
             }
         }
-        rule.onNodeWithText("Cancel").assertIsDisplayed()
-        val add = rule.onNodeWithText("Add")
+        rule.onNodeWithText("取消").assertIsDisplayed()
+        val add = rule.onNodeWithText("添加")
         add.assertIsDisplayed()
         val addBottomPx = add.getUnclippedBoundsInRoot().bottom.value * rule.density.density
         val rootBottomPx = rule.onRoot().getUnclippedBoundsInRoot().bottom.value * rule.density.density

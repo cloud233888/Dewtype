@@ -64,8 +64,8 @@ fun HomeTabsBar(tab: HomeTab, onTab: (HomeTab) -> Unit, modifier: Modifier = Mod
             .height(64.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TabItem("Dictation", Icons.Default.Mic, tab == HomeTab.DICTATION, Modifier.weight(1f)) { onTab(HomeTab.DICTATION) }
-        TabItem("Files", Icons.Default.AudioFile, tab == HomeTab.FILES, Modifier.weight(1f)) { onTab(HomeTab.FILES) }
+        TabItem("语音听写", Icons.Default.Mic, tab == HomeTab.DICTATION, Modifier.weight(1f)) { onTab(HomeTab.DICTATION) }
+        TabItem("文件转录", Icons.Default.AudioFile, tab == HomeTab.FILES, Modifier.weight(1f)) { onTab(HomeTab.FILES) }
     }
 }
 
@@ -105,26 +105,26 @@ fun FilesScreen(
     onDraftDismiss: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        GlassScreen(title = "Files") {
+        GlassScreen(title = "文件转录") {
             Text(
-                "Turn a recording into text: a meeting, a lecture or a voice note. Pick a file here, or share one to Dewtype from your recorder app.",
+                "将会议、课程或语音备忘录等音视频文件转为文字。可在此选择文件，或直接分享到 Dewtype。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Hd.colors.textSecondary,
             )
             Button(onClick = onAdd, enabled = profiles.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.GraphicEq, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Transcribe a recording")
+                Text("选择录音/视频文件")
             }
             if (profiles.isEmpty()) {
                 Text(
-                    "Set up a profile first: download a language pack or add your server on the Dictation tab.",
+                    "请先在「语音听写」页下载离线语言包或添加服务器配置。",
                     style = MaterialTheme.typography.bodySmall,
                     color = Hd.colors.danger,
                 )
             }
             if (jobs.isEmpty()) {
-                EmptyState("No transcripts yet", "Supported: m4a, aac, mp3, ogg, opus, wav, flac, amr, 3gp, webm and videos with sound.")
+                EmptyState("暂无转录记录", "支持 m4a、aac、mp3、ogg、opus、wav、flac、amr、3gp、webm 及带音轨的视频。")
             } else {
                 Card(Modifier.fillMaxWidth()) {
                     jobs.forEachIndexed { i, job ->
@@ -172,14 +172,14 @@ private fun JobRow(job: FileJob, onClick: () -> Unit) {
 }
 
 fun statusLabel(job: FileJob): String = when (job.status) {
-    JobStatus.QUEUED -> "Waiting"
-    JobStatus.DECODING -> "Reading the audio ${(job.decodeProgress * 100).toInt()}%"
-    JobStatus.TRANSCRIBING -> "Transcribing ${job.doneSegments} of ${job.segments.size}"
-    JobStatus.CLEANING -> "Cleaning up"
+    JobStatus.QUEUED -> "等待中"
+    JobStatus.DECODING -> "正在解码音频 ${(job.decodeProgress * 100).toInt()}%"
+    JobStatus.TRANSCRIBING -> "正在转录 ${job.doneSegments}/${job.segments.size}"
+    JobStatus.CLEANING -> "正在整理文本"
     JobStatus.DONE -> "${job.paragraphs.sumOf { p -> p.text.split(Regex("\\s+")).count { it.isNotBlank() } }} words"
-    JobStatus.FAILED -> "Failed"
-    JobStatus.CANCELLED -> "Cancelled"
-    JobStatus.INTERRUPTED -> "Interrupted"
+    JobStatus.FAILED -> "失败"
+    JobStatus.CANCELLED -> "已取消"
+    JobStatus.INTERRUPTED -> "已中断"
 }
 
 /** Languages a profile can be locked to for one job. */
@@ -201,26 +201,26 @@ fun NewJobDialog(
 ) {
     val profile = profiles.firstOrNull { it.id == draft.profileId }
     CompactDialog(
-        title = if (draft.fileNames.size == 1) "Transcribe recording" else "Transcribe ${draft.fileNames.size} recordings",
-        confirmLabel = "Start",
+        title = if (draft.fileNames.size == 1) "开始转录文件" else "批量转录 ${draft.fileNames.size} 个文件",
+        confirmLabel = "开始",
         confirmEnabled = profile != null,
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     ) {
         Text(draft.fileNames.joinToString("\n"), style = MaterialTheme.typography.bodyMedium, color = Hd.colors.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        Text("Profile", style = MaterialTheme.typography.labelLarge)
+        Text("使用配置", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             profiles.forEach { p ->
                 FilterChip(selected = p.id == draft.profileId, onClick = { onChange(draft.copy(profileId = p.id, language = null)) }, label = {
-                    Text(p.name + if (p.isOnDevice) " · on this phone" else " · server")
+                    Text(p.name + if (p.isOnDevice) " · 本机离线" else " · 服务器")
                 })
             }
         }
         val langs = jobLanguageChoices(profile)
         if (langs.size > 1) {
-            Text("Language", style = MaterialTheme.typography.labelLarge)
+            Text("识别语言", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = draft.language == null, onClick = { onChange(draft.copy(language = null)) }, label = { Text("Auto") })
+                FilterChip(selected = draft.language == null, onClick = { onChange(draft.copy(language = null)) }, label = { Text("自动") })
                 langs.forEach { code ->
                     FilterChip(selected = draft.language == code, onClick = { onChange(draft.copy(language = code)) }, label = { Text(Languages.chipLabel(code)) })
                 }
@@ -229,17 +229,17 @@ fun NewJobDialog(
         val canClean = profile != null && app.dewtype.files.ProfileParagraphCleaner.canClean(profile)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Clean up the text", style = MaterialTheme.typography.bodyLarge)
+                Text("AI 文本润色", style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    if (canClean) "Runs each paragraph through this profile's cleanup model. Slower on long recordings."
-                    else "Needs a cleanup model in this profile.",
+                    if (canClean) "使用该配置的润色模型逐段优化，长录音耗时会增加。"
+                    else "需先在此配置中设置润色模型。",
                     style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary,
                 )
             }
             app.dewtype.ui.components.Switch(checked = draft.cleanup && canClean, onCheckedChange = { onChange(draft.copy(cleanup = it)) }, enabled = canClean)
         }
         if (profile?.isOnDevice == true) {
-            Text("Runs on this phone; nothing is uploaded. You can leave the app: progress shows in a notification.", style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary)
+            Text("全程在本机离线运行，不上传文件。可切到后台，通知栏会显示进度。", style = MaterialTheme.typography.bodySmall, color = Hd.colors.textSecondary)
         }
     }
 }

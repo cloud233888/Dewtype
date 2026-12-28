@@ -28,10 +28,10 @@ class TipScreenTest {
     @Test fun tipExplainsFocusTapSpeakAndDismisses() {
         var done = false
         rule.setContent { DewtypeTheme(true) { TipScreen { done = true } } }
-        rule.onNodeWithText("Focus a field").assertIsDisplayed()
-        rule.onNodeWithText("Tap the droplet").assertIsDisplayed()
-        rule.onNodeWithText("Speak").assertIsDisplayed()
-        rule.onNodeWithText("Got it").performClick()
+        rule.onNodeWithText("点击输入框").assertIsDisplayed()
+        rule.onNodeWithText("轻点悬浮球").assertIsDisplayed()
+        rule.onNodeWithText("开始说话").assertIsDisplayed()
+        rule.onNodeWithText("知道了").performClick()
         assertEquals(true, done)
     }
 

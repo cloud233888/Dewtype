@@ -48,22 +48,22 @@ fun LanguagesScreen(
     val shown = Languages.filter(query, options)
     val changed = chosen != selected
 
-    GlassScreen(title = "Languages", onBack = onBack) {
+    GlassScreen(title = "识别语言", onBack = onBack) {
         Text(
             if (onDevice) {
-                if (chosen.isEmpty()) "Auto-detect: the pack decides between all of its languages for each dictation."
-                else if (chosen.size == 1) "The pack listens for this language only, which is the most accurate."
-                else "The pack decides between these languages for each dictation."
-            } else if (chosen.isEmpty()) "Auto-detect: the server decides the language for each dictation."
-            else if (chosen.size == 1) "Dewtype tells the server this language, which is the most accurate."
-            else "With several languages the server auto-detects between them for each dictation.",
+                if (chosen.isEmpty()) "自动检测：由离线语言包在每次听写时自动判断语言。"
+                else if (chosen.size == 1) "仅识别此单一语言，准确率最高。"
+                else "在所选的几种语言之间自动切换识别。"
+            } else if (chosen.isEmpty()) "自动检测：由服务器在每次听写时自动判断语言。"
+            else if (chosen.size == 1) "指定单一语言给服务器，准确率最高。"
+            else "选择多种语言时，由服务器自动判断。",
             style = MaterialTheme.typography.bodyMedium,
             color = Hd.colors.textSecondary,
         )
-        SearchField(query, { query = it }, "Search languages")
+        SearchField(query, { query = it }, "搜索语言")
         Card(Modifier.fillMaxWidth()) {
             if (shown.isEmpty()) {
-                Text("No matches.", Modifier.padding(16.dp), color = Hd.colors.textSecondary)
+                Text("无匹配语言。", Modifier.padding(16.dp), color = Hd.colors.textSecondary)
             }
             shown.forEachIndexed { i, lang ->
                 if (i > 0) HorizontalDivider(color = Hd.colors.divider, modifier = Modifier.padding(horizontal = 16.dp))
@@ -90,8 +90,8 @@ fun LanguagesScreen(
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { draft = "" }, enabled = chosen.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("Auto-detect") }
-            Button(onClick = { onSave(chosen) }, enabled = changed, modifier = Modifier.weight(1f)) { Text("Save") }
+            OutlinedButton(onClick = { draft = "" }, enabled = chosen.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("自动检测") }
+            Button(onClick = { onSave(chosen) }, enabled = changed, modifier = Modifier.weight(1f)) { Text("保存") }
         }
     }
 }

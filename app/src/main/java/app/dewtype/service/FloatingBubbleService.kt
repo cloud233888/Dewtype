@@ -141,7 +141,7 @@ class FloatingBubbleService : Service() {
         }
 
         if (!Settings.canDrawOverlays(this)) {
-            showToast("Grant overlay permission first to show the floating bubble.")
+            showToast("请先授予悬浮窗权限以显示悬浮球。")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -149,7 +149,7 @@ class FloatingBubbleService : Service() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            showToast("Grant microphone permission first to start dictation.")
+            showToast("请先授予麦克风权限再开始语音输入。")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -300,7 +300,7 @@ class FloatingBubbleService : Service() {
                         Intent(this@FloatingBubbleService, FloatingBubbleService::class.java).apply { action = ACTION_NEXT_PROFILE },
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                     )
-                    addAction(0, "Switch profile", nextIntent)
+                    addAction(0, "切换配置", nextIntent)
                 }
             }
             .apply {
@@ -312,7 +312,7 @@ class FloatingBubbleService : Service() {
                 )
                 addAction(0, if (internalAudioEnabled) "音源:内录" else "音源:麦", toggleAudioIntent)
             }
-            .addAction(0, "Stop", stopIntent)
+            .addAction(0, "停止", stopIntent)
             .build()
     }
 
@@ -462,7 +462,7 @@ class FloatingBubbleService : Service() {
             }
 
             val titleView = TextView(this@FloatingBubbleService).apply {
-                text = "Select profile"
+                text = "选择语音配置"
                 setTextColor(hd.textSecondary.toArgb())
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 setPadding((8 * density).toInt(), 0, 0, (8 * density).toInt())
@@ -497,7 +497,7 @@ class FloatingBubbleService : Service() {
             }
 
             val cancelView = TextView(this@FloatingBubbleService).apply {
-                text = "Cancel"
+                text = "取消"
                 setTextColor(hd.textTertiary.toArgb())
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 setPadding((8 * density).toInt(), (10 * density).toInt(), (8 * density).toInt(), (4 * density).toInt())
@@ -634,7 +634,7 @@ class FloatingBubbleService : Service() {
             }
 
             if (settings.protectSensitiveFields && DewtypeAccessibilityService.isSensitiveFocused.value) {
-                showToast("Dewtype does not dictate into password or code fields.")
+                showToast("已启用敏感保护，不在密码或验证码框中听写。")
                 return@launch
             }
             capturedSelectionForCommand = DewtypeAccessibilityService.getSelectedText()
@@ -783,7 +783,7 @@ class FloatingBubbleService : Service() {
             if (pcmSamples.isEmpty()) {
                 subtitleOverlay?.hide()
                 setBubbleState(BubbleState.IDLE)
-                showToast("No speech detected")
+                showToast("未检测到语音")
                 return@launch
             }
 
@@ -802,7 +802,7 @@ class FloatingBubbleService : Service() {
             when (result) {
                 is PipelineResult.NoSpeech -> {
                     subtitleOverlay?.hide()
-                    showToast("No speech detected")
+                    showToast("未检测到语音")
                 }
 
                 is PipelineResult.Error -> {
@@ -836,9 +836,9 @@ class FloatingBubbleService : Service() {
                                 ClipData.newPlainText("Dewtype dictation", result.finalText)
                             )
                         }
-                        showToast(outcome.failureReason ?: "Could not insert text; copied to clipboard.")
+                        showToast(outcome.failureReason ?: "无法直接填入输入框，已复制到剪贴板。")
                     } else if (result.cleanupUsedFallback) {
-                        showToast("Cleanup timed out; inserted raw transcript.")
+                        showToast("AI 润色超时，已填入原始识别结果。")
                     }
                 }
             }
@@ -880,7 +880,7 @@ class FloatingBubbleService : Service() {
         audioRecorder.stopAndGetPcm()
         capturedSelectionForCommand = null
         setBubbleState(BubbleState.IDLE)
-        showToast("Dictation cancelled")
+        showToast("已取消听写")
     }
 
     private fun roundButton(label: String, description: String, fill: Int, textColor: Int, onClick: () -> Unit): TextView {

@@ -48,10 +48,10 @@ fun BubbleAppearanceScreen(
     val live = appearance.copy(sizePercent = size.toInt(), opacityPercent = opacity.toInt()).sanitized()
 
     GlassScreen(
-        title = "Bubble appearance",
+        title = "悬浮球外观",
         onBack = onBack,
         actions = {
-            TextButton(onClick = { onChange(BubbleAppearance()) }) { Text("Reset") }
+            TextButton(onClick = { onChange(BubbleAppearance()) }) { Text("重置") }
         }
     ) {
         BubblePreviewCard(live)
@@ -59,7 +59,7 @@ fun BubbleAppearanceScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SliderRow(
-                    label = "Size",
+                    label = "大小",
                     valueText = "${size.toInt()}%",
                     value = size,
                     range = BubbleAppearance.MIN_SIZE.toFloat()..BubbleAppearance.MAX_SIZE.toFloat(),
@@ -67,7 +67,7 @@ fun BubbleAppearanceScreen(
                     onFinished = { onChange(live) }
                 )
                 SliderRow(
-                    label = "Opacity",
+                    label = "透明度",
                     valueText = "${opacity.toInt()}%",
                     value = opacity,
                     range = BubbleAppearance.MIN_OPACITY.toFloat()..BubbleAppearance.MAX_OPACITY.toFloat(),
@@ -75,7 +75,7 @@ fun BubbleAppearanceScreen(
                     onFinished = { onChange(live) }
                 )
                 Text(
-                    "Opacity applies while the bubble is idle. It is fully opaque while recording so you can always see the state.",
+                    "透明度仅在空闲时生效，录音时自动恢复不透明以便清晰查看状态。",
                     style = MaterialTheme.typography.bodySmall,
                     color = Hd.colors.textSecondary
                 )
@@ -89,9 +89,9 @@ fun BubbleAppearanceScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text("Shrink to a dot when idle", style = MaterialTheme.typography.titleMedium)
+                    Text("空闲时缩小为圆点", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "After a short pause the droplet becomes a small dot. Touch it and it grows back.",
+                        "停顿片刻后悬浮球会自动缩小为圆点，轻触即可恢复。",
                         style = MaterialTheme.typography.bodySmall,
                         color = Hd.colors.textSecondary
                     )
@@ -142,14 +142,14 @@ fun BubblePreviewCard(appearance: BubbleAppearance, modifier: Modifier = Modifie
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PreviewColumn("Active") {
+                PreviewColumn("录音中") {
                     DropletMark(
                         scale = appearance.sizeScale,
                         alpha = 1f,
                         barLevels = listOf(0.3f, 0.55f, 0.8f, 1f, 0.8f, 0.55f, 0.3f)
                     )
                 }
-                PreviewColumn("Idle") {
+                PreviewColumn("空闲") {
                     DropletMark(scale = appearance.sizeScale, alpha = appearance.idleOpacity, dot = dot)
                 }
             }

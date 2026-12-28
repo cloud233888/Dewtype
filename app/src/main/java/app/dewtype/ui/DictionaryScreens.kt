@@ -52,22 +52,22 @@ fun DictionaryScreen(
 
     Box(Modifier.fillMaxSize()) {
     GlassScreen(
-        title = "Dictionary",
+        title = "自定义词典",
         onBack = onBack,
-        floatingAction = { AddFab(onClick = { showAdd = true }, contentDescription = "Add word") },
+        floatingAction = { AddFab(onClick = { showAdd = true }, contentDescription = "添加词汇") },
     ) {
         Text(
-            "Names and jargon Dewtype should spell correctly. They are sent as a hint to your speech server.",
+            "添加人名、产品名或专业术语，帮助语音识别准确拼写。",
             style = MaterialTheme.typography.bodyMedium,
             color = Hd.colors.textSecondary,
         )
-        if (terms.isNotEmpty()) SearchField(query, { query = it }, "Search words")
+        if (terms.isNotEmpty()) SearchField(query, { query = it }, "搜索词汇")
         when {
             terms.isEmpty() -> EmptyState(
-                "No words yet",
-                "Add names, products or jargon so they are transcribed the way you write them.",
+                "暂无词汇",
+                "添加常用专有名词或术语，让识别结果更贴合你的写法。",
             )
-            shown.isEmpty() -> EmptyState("No matches", "Nothing in your dictionary matches \"${query.trim()}\".")
+            shown.isEmpty() -> EmptyState("无匹配结果", "Nothing in your dictionary matches \"${query.trim()}\".")
             else -> Card(Modifier.fillMaxWidth()) {
                 shown.forEachIndexed { index, term ->
                     if (index > 0) HorizontalDivider(color = Hd.colors.divider, modifier = Modifier.padding(horizontal = 16.dp))
@@ -100,8 +100,8 @@ fun AddWordDialog(existing: List<String>, onAdd: (List<String>) -> Unit, onDismi
     val result = ListEditing.addTerm(existing, text)
     val error = (result as? EditResult.Rejected)?.reason?.takeIf { text.isNotBlank() }
     CompactDialog(
-        title = "Add word",
-        confirmLabel = "Add",
+        title = "添加词汇",
+        confirmLabel = "添加",
         confirmEnabled = result is EditResult.Ok,
         onConfirm = { (result as? EditResult.Ok)?.let { onAdd(it.list) } },
         onDismiss = onDismiss,
@@ -109,7 +109,7 @@ fun AddWordDialog(existing: List<String>, onAdd: (List<String>) -> Unit, onDismi
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
-            label = { Text("Word or name") },
+            label = { Text("词汇或名称") },
             singleLine = true,
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
@@ -134,22 +134,22 @@ fun SnippetsScreen(
 
     Box(Modifier.fillMaxSize()) {
     GlassScreen(
-        title = "Snippets",
+        title = "快捷短语",
         onBack = onBack,
-        floatingAction = { AddFab(onClick = { editing = null; dialogOpen = true }, contentDescription = "Add snippet") },
+        floatingAction = { AddFab(onClick = { editing = null; dialogOpen = true }, contentDescription = "添加短语") },
     ) {
         Text(
-            "Say a short trigger phrase and Dewtype types the full text instead.",
+            "说出简短的触发词，Dewtype 会自动替换输入完整的预设文本。",
             style = MaterialTheme.typography.bodyMedium,
             color = Hd.colors.textSecondary,
         )
-        if (snippets.isNotEmpty()) SearchField(query, { query = it }, "Search snippets")
+        if (snippets.isNotEmpty()) SearchField(query, { query = it }, "搜索短语")
         when {
             snippets.isEmpty() -> EmptyState(
-                "No snippets yet",
-                "Save things you type often, like an email address or a sign-off, and trigger them by voice.",
+                "暂无短语",
+                "保存常用文本（如邮箱、地址、落款），通过语音触发快速输入。",
             )
-            shown.isEmpty() -> EmptyState("No matches", "No snippet matches \"${query.trim()}\".")
+            shown.isEmpty() -> EmptyState("无匹配结果", "No snippet matches \"${query.trim()}\".")
             else -> Card(Modifier.fillMaxWidth()) {
                 shown.forEachIndexed { index, snippet ->
                     if (index > 0) HorizontalDivider(color = Hd.colors.divider, modifier = Modifier.padding(horizontal = 16.dp))
@@ -199,8 +199,8 @@ fun SnippetDialog(
     val result = ListEditing.saveSnippet(snippets, trigger, expansion, editing)
     val error = (result as? EditResult.Rejected)?.reason?.takeIf { trigger.isNotBlank() && expansion.isNotBlank() }
     CompactDialog(
-        title = if (editing == null) "Add snippet" else "Edit snippet",
-        confirmLabel = if (editing == null) "Add" else "Save",
+        title = if (editing == null) "添加短语" else "编辑短语",
+        confirmLabel = if (editing == null) "添加" else "保存",
         confirmEnabled = result is EditResult.Ok,
         onConfirm = { (result as? EditResult.Ok)?.let { onSave(it.list) } },
         onDismiss = onDismiss,
@@ -208,7 +208,7 @@ fun SnippetDialog(
         OutlinedTextField(
             value = trigger,
             onValueChange = { trigger = it },
-            label = { Text("Trigger phrase") },
+            label = { Text("触发短语") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             colors = themedFieldColors(),
@@ -216,7 +216,7 @@ fun SnippetDialog(
         OutlinedTextField(
             value = expansion,
             onValueChange = { expansion = it },
-            label = { Text("Text to insert") },
+            label = { Text("展开内容") },
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
             minLines = 2,
